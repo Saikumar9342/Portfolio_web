@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { collection, onSnapshot, doc, query, where, getDocs, getDoc, DocumentSnapshot, QuerySnapshot } from "firebase/firestore";
+import { collection, onSnapshot, doc, getDoc, DocumentSnapshot, QuerySnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { resolvePublishedProfile } from "@/lib/public-profile";
 import { Project, HeroData, AboutData, ExpertiseData, SkillsData, ContactData, NavbarData, SocialLink, ProjectsPageData } from "@/types";
 import { portfolioData } from "@/lib/data";
 import { useLanguage } from "@/context/LanguageContext";
@@ -141,7 +142,7 @@ const getInitialData = (isMainSite: boolean): PortfolioContent => {
     };
 };
 
-export function usePortfolio(userId?: string) {
+export function usePortfolio(userId?: string, requirePublished=false) {
     // Robust check for main site vs specific user
     const isMainSitePath = userId === undefined || userId === null || userId === "" || userId === "index";
 
@@ -152,12 +153,13 @@ export function usePortfolio(userId?: string) {
     const isActuallyAdmin = userId ? adminUids.includes(userId) : false;
 
     // fetchFromRoot is true if we are on the main site OR viewing an admin's profile
-    const fetchFromRoot = isMainSitePath || isActuallyAdmin;
+    const fetchFromRoot = !requirePublished && (isMainSitePath || isActuallyAdmin);
     const effectiveUserId = fetchFromRoot ? undefined : userId;
 
     const baseData = useMemo(() => getInitialData(fetchFromRoot), [fetchFromRoot]);
     const [data, setData] = useState<PortfolioContent>(baseData);
 
+    const [profileLoaded, setProfileLoaded] = useState(false);
     const [contentLoaded, setContentLoaded] = useState(false);
     const [projectsLoaded, setProjectsLoaded] = useState(false);
     const [resolvedUid, setResolvedUid] = useState<string | undefined>(undefined);
@@ -186,47 +188,20 @@ export function usePortfolio(userId?: string) {
         setContentLoaded(false);
         setProjectsLoaded(false);
         setIsNotFound(false);
+        setProfileLoaded(false);
         setData(baseData); // Immediately show baseData (empty state for guests) while loading
 
+        let active = true;
         async function resolve() {
-            try {
-                // Try searching as UID first
-                const docRef = doc(db, "users", effectiveUserId!);
-                const docSnap = await getDoc(docRef);
-                if (docSnap.exists()) {
-                    setResolvedUid(effectiveUserId);
-                    setIsResolving(false);
-                    return;
-                }
-                // Try searching in usernames collection
-                const uRef = doc(db, "usernames", effectiveUserId!);
-                const uSnap = await getDoc(uRef);
-                if (uSnap.exists()) {
-                    const foundUid = uSnap.data()?.userId;
-                    if (foundUid) {
-                        setResolvedUid(foundUid);
-                        setIsResolving(false);
-                        return;
-                    }
-                }
-                // Fallback query
-                const q = query(collection(db, "users"), where("username", "==", effectiveUserId));
-                const querySnapshot = await getDocs(q);
-                if (!querySnapshot.empty) {
-                    setResolvedUid(querySnapshot.docs[0].id);
-                } else {
-                    // If all resolution attempts fail, it's a 404
-                    setIsNotFound(true);
-                }
-            } catch (error) {
-                console.error("Error resolving user:", error);
-                setIsNotFound(true);
-            } finally {
-                setIsResolving(false);
-            }
+            const uid = await resolvePublishedProfile(effectiveUserId!,requirePublished);
+            if (!active) return;
+            setResolvedUid(uid || undefined);
+            setIsNotFound(!uid);
+            setIsResolving(false);
         }
-        resolve();
-    }, [effectiveUserId, baseData]);
+        void resolve();
+        return () => { active = false; };
+    }, [effectiveUserId, baseData,requirePublished]);
 
     // 2. Setup Listeners
     useEffect(() => {
@@ -385,7 +360,7 @@ export function usePortfolio(userId?: string) {
 
         // Determine Refs
         const uid = resolvedUid;
-        const profileRef = uid ? doc(db, "users", uid) : null;
+        const profileRef = uid ? doc(db, "public_profiles", uid) : null;
 
         const defContentRef = uid ? collection(db, "users", uid, "content") : collection(db, "content");
         const defProjectsRef = uid ? collection(db, "users", uid, "projects") : collection(db, "projects");
@@ -405,7 +380,9 @@ export function usePortfolio(userId?: string) {
         const unsubs: (() => void)[] = [];
 
         // 1. Default Content
-        unsubs.push(onSnapshot(defContentRef as any, (snap: QuerySnapshot) => {
+        unsubs.push(onSnapshot(defContentRef as any, {includeMetadataChanges: requirePublished}, (snap: QuerySnapshot) => {
+            if(requirePublished&&snap.metadata.fromCache)return;
+            if(requirePublished&&(snap.empty||!snap.docs.some(d=>d.id==="hero"))){setIsNotFound(true);return;}
             const nextDefaultContent: Record<string, any> = {};
             snap.forEach(d => {
                 nextDefaultContent[d.id] = d.data();
@@ -414,15 +391,16 @@ export function usePortfolio(userId?: string) {
             Object.assign(rawDefaultContent, nextDefaultContent);
             setContentLoaded(true);
             syncAllSubsystems();
-        }, (err: any) => { console.error("Def Content Err:", err); setContentLoaded(true); }));
+        }, (err: any) => { console.error("Def Content Err:", err); if(requirePublished)setIsNotFound(true); setContentLoaded(true); }));
 
         // 2. Default Projects
-        unsubs.push(onSnapshot(defProjectsRef as any, (snap: QuerySnapshot) => {
+        unsubs.push(onSnapshot(defProjectsRef as any, {includeMetadataChanges:requirePublished}, (snap: QuerySnapshot) => {
+            if(requirePublished&&snap.metadata.fromCache)return;
             rawDefaultProjects.clear();
             snap.docs.forEach(d => rawDefaultProjects.set(d.id, mapProject(d)));
             setProjectsLoaded(true);
             syncAllSubsystems();
-        }, (err: any) => { console.error("Def Proj Err:", err); setProjectsLoaded(true); }));
+        }, (err: any) => { console.error("Def Proj Err:", err); if(requirePublished)setIsNotFound(true); setProjectsLoaded(true); }));
 
         // 3. Localized Content (Optional)
         if (locContentRef) {
@@ -448,13 +426,11 @@ export function usePortfolio(userId?: string) {
 
         // 5. Profile Listener (Independent)
         if (profileRef) {
-            unsubs.push(onSnapshot(profileRef, (docSnap: DocumentSnapshot) => {
+            unsubs.push(onSnapshot(profileRef,{includeMetadataChanges:requirePublished}, (docSnap: DocumentSnapshot) => {
+                if(requirePublished){if(docSnap.metadata.fromCache)return;if(!docSnap.exists()||docSnap.data().published!==true){setIsNotFound(true);return;}setProfileLoaded(true);}
                 if (docSnap.exists()) {
                     const profileData = docSnap.data();
-                    profilePremium = isPremiumFromPlanStatus(
-                        profileData?.plan,
-                        profileData?.status
-                    ) || profileData?.isPremium === true;
+                    profilePremium = profileData?.isPremium === true;
                     const displayName = profileData.displayName || profileData.username;
                     if (displayName) {
                         setData(prev => {
@@ -466,7 +442,7 @@ export function usePortfolio(userId?: string) {
                         setData(prev => ({ ...prev, isPremium: profilePremium }));
                     }
                 }
-            }));
+            },()=>{if(requirePublished)setIsNotFound(true);}));
         }
 
         // 6. Settings Listener
@@ -481,8 +457,8 @@ export function usePortfolio(userId?: string) {
 
 
         return () => unsubs.forEach(u => u());
-    }, [resolvedUid, isResolving, languageCode, isDefaultLanguage, baseData, fetchFromRoot]);
+    }, [resolvedUid, isResolving, languageCode, isDefaultLanguage, baseData, fetchFromRoot,requirePublished]);
 
-    const isLoading = isResolving || (!isNotFound && (!contentLoaded || !projectsLoaded));
+    const isLoading = isResolving || (!isNotFound && (!contentLoaded || !projectsLoaded || (requirePublished&&!profileLoaded)));
     return { data, loading: isLoading, notFound: isNotFound, resolvedUid, isResolving, fetchFromRoot };
 }

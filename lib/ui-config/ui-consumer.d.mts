@@ -1,0 +1,10 @@
+export const FIELDS: Readonly<Record<string, readonly string[]>>;
+export type UIPreferences = Readonly<Partial<Record<"navigation"|"density"|"radius"|"layout"|"motion"|"cardStyle"|"buttonStyle"|"inputStyle"|"tabStyle"|"chipStyle"|"modalStyle"|"tableStyle"|"loadingStyle",string>>>;
+export type UISnapshot={schemaVersion:1;revision:number;publishedAt:string;products:Record<string,UIPreferences>};
+export const MAX_BYTES:number;
+export const SUPPORTED:readonly string[];
+export function validateUI(x:unknown,ownProduct?:string):UISnapshot;
+export function supportedPreferences(p:unknown):UIPreferences;
+export function uiAttributes(p:UIPreferences):Record<string,string>;
+export function readManifest(response:Response,ownProduct?:string):Promise<UISnapshot>;
+export function nextPreferences(previous:{revision:number;preferences:UIPreferences}, snapshot:UISnapshot,id:string):{revision:number;preferences:UIPreferences};

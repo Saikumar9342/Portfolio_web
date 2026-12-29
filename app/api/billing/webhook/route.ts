@@ -42,6 +42,7 @@ function safeCompare(a: string, b: string): boolean {
 }
 
 export async function POST(req: Request) {
+  if (process.env.LUMEN_ENABLE_BILLING !== "1") return NextResponse.json({error:"Billing not enabled"},{status:503});
   try {
     if (!admin?.apps?.length || !db) {
       return NextResponse.json({ ok: false }, { status: 500 });

@@ -12,6 +12,7 @@ import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { safeResumeLink } from "@/lib/public-resume-policy.mjs";
 import { useToast } from "../ui/Toast";
 
 interface FooterProps {
@@ -21,9 +22,10 @@ interface FooterProps {
     name: string;
     targetUserId?: string;
     isPremium?: boolean;
+    previewReadOnly?: boolean;
 }
 
-export function Footer({ contact, about, navbar, name, targetUserId, isPremium = false }: FooterProps) {
+export function Footer({ contact, about, navbar, name, targetUserId, isPremium = false, previewReadOnly = false }: FooterProps) {
     const [isDownloadingResume, setIsDownloadingResume] = useState(false);
     const [isCopied, setIsCopied] = useState(false);
     const { push } = useToast();
@@ -38,13 +40,10 @@ export function Footer({ contact, about, navbar, name, targetUserId, isPremium =
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitSuccess, setSubmitSuccess] = useState(false);
     const [errors, setErrors] = useState<{ [key: string]: string }>({});
-    const resumeUrl = contact.resumeUrl || "/Saikumar.p_FrontendDeveloper.pdf";
-    const isCloudinary = resumeUrl.includes("res.cloudinary.com");
-
-    // Use API proxy for Cloudinary, direct for others
-    const resumeDownloadUrl = isCloudinary
-        ? `/api/resume?url=${encodeURIComponent(resumeUrl)}`
-        : resumeUrl;
+    const rootProfile = !targetUserId || (process.env.NEXT_PUBLIC_ADMIN_UIDS || "").split(",").map(id => id.trim()).includes(targetUserId);
+    // Never substitute the site owner's CV into another user's portfolio.
+    const resumeUrl = contact.resumeUrl || (rootProfile ? "/Saikumar.p_FrontendDeveloper.pdf" : "");
+    const resumeDownloadUrl = safeResumeLink(resumeUrl, rootProfile ? undefined : targetUserId);
 
     const getFileNameFromDisposition = (value: string | null) => {
         if (!value) return null;
@@ -54,7 +53,7 @@ export function Footer({ contact, about, navbar, name, targetUserId, isPremium =
 
     const handleResumeDownload = async (event: MouseEvent<HTMLAnchorElement>) => {
         event.preventDefault();
-        if (isDownloadingResume) return;
+        if (previewReadOnly || isDownloadingResume || !resumeDownloadUrl) return;
         setIsDownloadingResume(true);
 
         try {
@@ -82,6 +81,7 @@ export function Footer({ contact, about, navbar, name, targetUserId, isPremium =
     };
 
     const handleCopyEmail = () => {
+        if(previewReadOnly)return;
         navigator.clipboard.writeText(contact.email);
         setIsCopied(true);
         setTimeout(() => setIsCopied(false), 2000);
@@ -89,6 +89,7 @@ export function Footer({ contact, about, navbar, name, targetUserId, isPremium =
 
     const handleFormSubmit = async (e: FormEvent) => {
         e.preventDefault();
+        if(previewReadOnly)return;
         setErrors({});
 
         // Validation Logic
@@ -133,39 +134,12 @@ export function Footer({ contact, about, navbar, name, targetUserId, isPremium =
                 name,
                 email,
                 message,
-                targetUserId: targetUserId || null,
+                targetUserId: isAdminTarget ? null : targetUserId,
                 status: "unread",
                 timestamp: serverTimestamp(),
             });
 
-            // Trigger Push Notification via Next.js API
-            try {
-                // If it's an admin target (global pool), we need to find who to notify.
-                // We'll notify the first admin in the list.
-                let notifyTarget = targetUserId;
-                if (isAdminTarget) {
-                    notifyTarget = adminUids.length > 0 ? adminUids[0] : undefined;
-                }
-
-                if (notifyTarget) {
-                    const internalSecret = process.env.NEXT_PUBLIC_INTERNAL_NOTIFY_SECRET;
-                    await fetch("/api/notify", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            ...(internalSecret ? { "x-internal-secret": internalSecret } : {})
-                        },
-                        body: JSON.stringify({
-                            targetUserId: notifyTarget,
-                            title: isAdminTarget ? `🚀 New Lead: ${name} is interested!` : `✨ New Message from ${name}`,
-                            body: `"${message.substring(0, 100)}${message.length > 100 ? "..." : ""}"\n\n📬 ${email}\nTAP to reply instantly.`,
-                        }),
-                    });
-                }
-            } catch (notifyError) {
-                console.error("Failed to trigger notification:", notifyError);
-            }
-
+            // Client-side secrets and direct notification fan-out are removed. A verified server event trigger is required.
             setSubmitSuccess(true);
             setFormData({ name: "", email: "", subject: "", message: "" });
             setTimeout(() => setSubmitSuccess(false), 5000);
@@ -227,7 +201,7 @@ export function Footer({ contact, about, navbar, name, targetUserId, isPremium =
                                 </motion.div>
                                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full sm:w-auto">
                                     <a
-                                        href={resumeDownloadUrl}
+                                        href={resumeDownloadUrl || undefined} aria-disabled={!resumeDownloadUrl}
                                         onClick={handleResumeDownload}
                                         download="resume.pdf"
                                         aria-busy={isDownloadingResume}
@@ -288,7 +262,7 @@ export function Footer({ contact, about, navbar, name, targetUserId, isPremium =
                                             </Button>
                                         </motion.div>
                                     ) : (
-                                        <form onSubmit={handleFormSubmit} className="space-y-6">
+                                        <form onSubmit={handleFormSubmit} className="space-y-6"><fieldset disabled={previewReadOnly} className="space-y-6">
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                 <div className="space-y-2">
                                                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-accent/80 px-1">{contact.formNameLabel || "Full Name"}</label>
@@ -351,7 +325,7 @@ export function Footer({ contact, about, navbar, name, targetUserId, isPremium =
                                                     </>
                                                 )}
                                             </Button>
-                                        </form>
+                                        </fieldset></form>
                                     )}
                                 </AnimatePresence>
                             </GlassCard>

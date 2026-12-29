@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import admin from "firebase-admin";
 
 const serviceAccount = {
@@ -6,7 +7,7 @@ const serviceAccount = {
     privateKey: process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n"),
 };
 
-if (!admin.apps.length) {
+if (process.env.NEXT_PUBLIC_LUMEN_FIXTURE !== "1" && !admin.apps.length) {
     try {
         if (serviceAccount.clientEmail && serviceAccount.privateKey) {
             admin.initializeApp({
@@ -41,9 +42,7 @@ export const verifyInternalSecret = (req: Request) => {
     const secret = process.env.INTERNAL_NOTIFY_SECRET;
     const providedSecret = req.headers.get("x-internal-secret");
 
-    // If no secret is configured, we allow it (for retro-compatibility during setup)
-    // but in production, this should be enforced.
-    if (!secret) return true;
-
-    return secret === providedSecret;
+    if (!secret || secret.length < 32 || !providedSecret) return false;
+    const a=Buffer.from(secret), b=Buffer.from(providedSecret);
+    return a.length === b.length && timingSafeEqual(a,b);
 };

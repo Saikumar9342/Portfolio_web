@@ -66,7 +66,7 @@ export function LanguageSwitcher() {
 
     return (
         <div
-            className="fixed bottom-32 left-0 z-[500]"
+            className="anx-tenant-language fixed bottom-32 left-0 z-[500]"
             ref={containerRef}
         >
             <motion.div

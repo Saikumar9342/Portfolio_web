@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import { Inter, Outfit } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
+import './brand.css'
 import { CustomCursor } from "@/components/ui/CustomCursor";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import dynamic from 'next/dynamic';
@@ -11,14 +12,16 @@ import { PageTransition } from '@/components/ui/PageTransition';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 
-const inter = Inter({
-    subsets: ['latin'],
+const inter = localFont({
+    src: './fonts/inter-variable.ttf',
+    weight: '100 900',
     variable: '--font-inter',
     display: 'swap',
 })
 
-const outfit = Outfit({
-    subsets: ['latin'],
+const outfit = localFont({
+    src: './fonts/outfit-variable.ttf',
+    weight: '100 900',
     variable: '--font-outfit',
     display: 'swap',
 })

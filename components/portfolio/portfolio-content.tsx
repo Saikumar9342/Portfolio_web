@@ -11,7 +11,7 @@ import { type PortfolioContent as PortfolioDataType } from "@/hooks/usePortfolio
 import { useDynamicColor } from "@/hooks/useDynamicColor";
 const Footer = dynamic(() => import("@/components/layout/Footer").then((m) => m.Footer), { ssr: false });
 
-export const PortfolioContent = ({ data, userId }: { data: PortfolioDataType; userId?: string }) => {
+export const PortfolioContent = ({ data, userId,previewReadOnly=false }: { data: PortfolioDataType; userId?: string;previewReadOnly?:boolean }) => {
     const { contact, hero, about, expertise, skills, name } = data;
 
     // Extract theme color from hero image or default profile
@@ -43,7 +43,7 @@ export const PortfolioContent = ({ data, userId }: { data: PortfolioDataType; us
                                     </Typography>
                                 </div>
 
-                                <div className="p-8 rounded-[2rem] bg-white/[0.02] border border-white/5 backdrop-blur-2xl relative overflow-hidden group w-full text-left">
+                                <div data-portfolio-surface className="p-8 rounded-[2rem] bg-white/[0.02] border border-white/5 backdrop-blur-2xl relative overflow-hidden group w-full text-left">
 
                                     <div className="relative space-y-4 text-left">
                                         <Typography className="text-[9px] font-bold text-accent/50 uppercase tracking-[0.2em]">Core Frameworks</Typography>
@@ -65,7 +65,7 @@ export const PortfolioContent = ({ data, userId }: { data: PortfolioDataType; us
                             <div className="lg:w-2/3 md:columns-2 md:[column-gap:1.5rem] space-y-6">
                                 {/* Frontend Skill Card */}
                                 {skills.frontend && skills.frontend.length > 0 && (
-                                    <div className="p-8 rounded-[2rem] bg-white/[0.02] border border-white/5 backdrop-blur-3xl hover:bg-white/[0.04] transition-all duration-500 overflow-hidden shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)]">
+                                    <div data-portfolio-surface className="p-8 rounded-[2rem] bg-white/[0.02] border border-white/5 backdrop-blur-3xl hover:bg-white/[0.04] transition-all duration-500 overflow-hidden shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)]">
                                         <div className="flex items-center justify-between mb-8">
                                             <Typography element="h3" className="text-lg font-bold flex items-center gap-3 text-white">
                                                 <div className="w-2 h-2 rounded-full bg-accent" />
@@ -113,7 +113,7 @@ export const PortfolioContent = ({ data, userId }: { data: PortfolioDataType; us
                                 <div className="space-y-4">
                                     {/* Mobile Card */}
                                     {skills.mobile && skills.mobile.length > 0 && (
-                                        <div className="p-8 rounded-[2rem] bg-white/[0.01] border border-white/5 hover:bg-white/[0.03] transition-all mb-6 break-inside-avoid group/mini">
+                                        <div data-portfolio-surface className="p-8 rounded-[2rem] bg-white/[0.01] border border-white/5 hover:bg-white/[0.03] transition-all mb-6 break-inside-avoid group/mini">
                                             <div className="flex justify-between items-center mb-4">
                                                 <Typography element="h3" className="text-xs font-bold tracking-wide text-white flex items-center gap-2">
                                                     <div className="w-1.5 h-1.5 rounded-full bg-accent" />
@@ -145,7 +145,7 @@ export const PortfolioContent = ({ data, userId }: { data: PortfolioDataType; us
 
                                     {/* Backend Card */}
                                     {skills.backend && skills.backend.length > 0 && (
-                                        <div className="p-8 rounded-[2rem] bg-white/[0.01] border border-white/5 hover:bg-white/[0.03] transition-all mb-6 break-inside-avoid group/mini">
+                                        <div data-portfolio-surface className="p-8 rounded-[2rem] bg-white/[0.01] border border-white/5 hover:bg-white/[0.03] transition-all mb-6 break-inside-avoid group/mini">
                                             <div className="flex justify-between items-center mb-4">
                                                 <Typography element="h3" className="text-xs font-bold tracking-wide text-white flex items-center gap-2">
                                                     <div className="w-1.5 h-1.5 rounded-full bg-accent" />
@@ -177,7 +177,7 @@ export const PortfolioContent = ({ data, userId }: { data: PortfolioDataType; us
 
                                     {/* Tools */}
                                     {skills.tools && skills.tools.length > 0 && (
-                                        <div className="p-8 rounded-[2rem] bg-white/[0.01] border border-white/5 break-inside-avoid mb-6">
+                                        <div data-portfolio-surface className="p-8 rounded-[2rem] bg-white/[0.01] border border-white/5 break-inside-avoid mb-6">
                                             <div className="flex justify-between items-center mb-4">
                                                 <Typography element="h3" className="text-xs font-bold tracking-wide text-white flex items-center gap-2">
                                                     <div className="w-1.5 h-1.5 rounded-full bg-accent" />
@@ -287,7 +287,7 @@ export const PortfolioContent = ({ data, userId }: { data: PortfolioDataType; us
     };
 
     return (
-        <main className={`relative min-h-screen theme-${data.theme || "dark"}`}>
+        <main data-preview-readonly={previewReadOnly||undefined} onClickCapture={previewReadOnly?e=>{const a=(e.target as Element).closest?.("a[href]");if(!a)return;e.preventDefault();e.stopPropagation();const href=a.getAttribute("href")||"";const hash=href.includes("#")?href.slice(href.indexOf("#")+1):"";if(/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(hash))document.getElementById(hash)?.scrollIntoView();}:undefined} onSubmitCapture={previewReadOnly?e=>{e.preventDefault();e.stopPropagation()}:undefined} className={`relative min-h-screen theme-${data.theme || "dark"}`}>
             <div className="relative z-10 bg-background text-foreground transition-colors duration-500">
                 <Navbar name={name} data={data.navbar} contact={contact} loading={false} userId={userId} />
 
@@ -308,6 +308,7 @@ export const PortfolioContent = ({ data, userId }: { data: PortfolioDataType; us
                     name={name}
                     targetUserId={userId}
                     isPremium={data.isPremium}
+                    previewReadOnly={previewReadOnly}
                 />
             </div>
         </main>

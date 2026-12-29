@@ -6,7 +6,7 @@ export async function generateMetadata({ params }: { params: { userId: string } 
     try {
         const userId = params.userId;
         const seoRef = doc(db, "users", userId, "content", "seo");
-        const profileRef = doc(db, "users", userId);
+        const profileRef = doc(db, "public_profiles", userId);
 
         const [seoSnap, profileSnap] = await Promise.all([
             getDoc(seoRef),

@@ -2,6 +2,8 @@ import { db, messaging, verifyInternalSecret } from "@/lib/firebase-admin";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
+    // Never accept direct browser notification calls in staging; internal server integration is separate.
+    if (process.env.LUMEN_ENABLE_INTERNAL_NOTIFY !== "1") return NextResponse.json({error:"Notifications not enabled"},{status:503});
     try {
         // 1. Security Check
         if (!verifyInternalSecret(req)) {
@@ -44,7 +46,7 @@ export async function POST(req: Request) {
         tokens = Array.from(new Set(tokens));
 
         if (tokens.length === 0) {
-            console.log(`--- No tokens found for user ${targetUserId} ---`);
+            console.log("No notification destination");
             return NextResponse.json({ message: "No tokens found" }, { status: 200 });
         }
 
@@ -78,7 +80,7 @@ export async function POST(req: Request) {
         });
 
     } catch (error) {
-        console.error("Error sending notification:", error);
+        console.error("Notification request failed");
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { collection, onSnapshot, query, where, doc, getDoc } from "firebase/firestore";
 import { useParams } from "next/navigation";
 import { db } from "@/lib/firebase";
+import { resolvePublishedProfile } from "@/lib/public-profile";
 import { Language } from "@/types";
 
 interface LanguageContextType {
@@ -56,23 +57,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
                     // Admin uses global languages or treated as root
                     targetUid = undefined;
                 } else {
-                    try {
-                        // Try as UID
-                        const dRef = doc(db, "users", routeId);
-                        const dSnap = await getDoc(dRef);
-                        if (dSnap.exists()) {
-                            targetUid = routeId;
-                        } else {
-                            // Try as username
-                            const uRef = doc(db, "usernames", routeId);
-                            const uSnap = await getDoc(uRef);
-                            if (uSnap.exists()) {
-                                targetUid = uSnap.data()?.userId;
-                            }
-                        }
-                    } catch (e) {
-                        console.error("Error resolving user for languages:", e);
-                    }
+                    targetUid = await resolvePublishedProfile(routeId) || undefined;
+                    if (!targetUid) { setLoading(false); return; }
                 }
             }
 

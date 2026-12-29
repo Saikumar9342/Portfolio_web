@@ -47,7 +47,7 @@ export function CustomCursor() {
     }, [cursorX, cursorY, dotX, dotY]);
 
     return (
-        <div className="hidden md:block pointer-events-none fixed inset-0 z-[9999]">
+        <div className="anx-tenant-cursor hidden md:block pointer-events-none fixed inset-0 z-[9999]">
             {/* Outer Ring */}
             <motion.div
                 className="fixed top-0 left-0 w-8 h-8 rounded-full border border-accent/50 mix-blend-difference flex items-center justify-center"

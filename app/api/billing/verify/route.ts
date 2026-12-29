@@ -72,6 +72,7 @@ async function enforceRateLimit(uid: string, ip: string) {
 }
 
 export async function POST(req: Request) {
+  if (process.env.LUMEN_ENABLE_BILLING !== "1") return NextResponse.json({error:"Billing not enabled"},{status:503});
   try {
     if (!admin?.apps?.length || !db) {
       return NextResponse.json(

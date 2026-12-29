@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { NavbarData, ContactData } from "@/types";
+import { BrandIcon, BrandWordmark } from "@/components/brand-provider";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 
 interface NavbarProps {
@@ -15,9 +16,10 @@ interface NavbarProps {
     contact: ContactData;
     loading?: boolean;
     userId?: string;
+    brandMode?: boolean;
 }
 
-export function Navbar({ name, data, contact, loading, userId }: NavbarProps) {
+export function Navbar({ name, data, contact, loading, userId, brandMode = false }: NavbarProps) {
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -79,10 +81,10 @@ export function Navbar({ name, data, contact, loading, userId }: NavbarProps) {
                         whileHover={{ scale: 1.05 }}
                         className="flex items-center justify-center transition-transform"
                     >
-                        <BrandLogo className="text-foreground" size={28} />
+                        {brandMode ? <BrandIcon /> : <BrandLogo className="text-foreground" size={28} />}
                     </motion.div>
                     <div className="hidden sm:flex flex-col">
-                        <span className="text-base font-outfit font-black tracking-tighter text-foreground uppercase">{data?.logoText || (name ? name.charAt(0).toLowerCase() : "s")}</span>
+                        {brandMode ? <BrandWordmark /> : <span className="text-base font-outfit font-black tracking-tighter text-foreground uppercase">{data?.logoText || (name ? name.charAt(0).toLowerCase() : "s")}</span>}
                     </div>
                 </Link>
 
@@ -113,7 +115,7 @@ export function Navbar({ name, data, contact, loading, userId }: NavbarProps) {
                                 href={data?.ctaHref || (contact?.email ? `mailto:${contact.email}` : "#")}
                                 className={cn(
                                     buttonVariants({ variant: "default" }),
-                                    "rounded-lg px-5 h-9 flex items-center justify-center font-outfit font-black text-[9px] uppercase tracking-[0.3em] shadow-xl shadow-[#C6A969]/5 hover:bg-[#C6A969] hover:text-black transition-all border-none bg-white/5 text-white"
+                                    "rounded-lg px-5 h-9 flex items-center justify-center font-outfit font-black text-[9px] uppercase tracking-[0.3em] shadow-xl shadow-[#C6A969]/5 hover:bg-[#C6A969] hover:text-black transition-all border-none bg-white/5 text-white", brandMode && "brand-primary brand-action"
                                 )}
                             >
                                 {ctaText}
@@ -168,7 +170,7 @@ export function Navbar({ name, data, contact, loading, userId }: NavbarProps) {
                             href={data?.ctaHref || (contact?.email ? `mailto:${contact.email}` : "#")}
                             className={cn(
                                 buttonVariants({ variant: "default" }),
-                                "w-full rounded-xl h-12 flex items-center justify-center font-bold text-xs uppercase tracking-widest"
+                                "w-full rounded-xl h-12 flex items-center justify-center font-bold text-xs uppercase tracking-widest", brandMode && "brand-primary brand-action"
                             )}
                         >
                             {ctaText}

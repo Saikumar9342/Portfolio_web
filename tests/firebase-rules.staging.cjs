@@ -1,0 +1,91 @@
+// Run only through Firebase emulator CLI against demo-lumen-isolated. No live Firebase access.
+const assert = require('node:assert/strict');
+const {createRequire} = require('node:module');
+const fs = require('node:fs');
+const path = require('node:path');
+const toolPath=process.env.LUMEN_EMULATOR_TOOLS;
+if(!toolPath || process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8087' || process.env.FIREBASE_STORAGE_EMULATOR_HOST!=='127.0.0.1:9197') throw Error('Run only inside the fixed loopback staging emulators');
+const tr=createRequire(path.join(toolPath,'package.json'));
+const {initializeTestEnvironment,assertSucceeds,assertFails}=tr('@firebase/rules-unit-testing');
+const {doc,setDoc,getDoc,getDocs,collection,updateDoc,deleteDoc,serverTimestamp,getFirestore,connectFirestoreEmulator}=tr('firebase/firestore');
+const {initializeApp,deleteApp}=tr('firebase/app');
+const {getAuth,connectAuthEmulator,createUserWithEmailAndPassword,sendEmailVerification,applyActionCode,reload}=tr('firebase/auth');
+const {randomBytes}=require('node:crypto');
+const {ref,uploadBytes,getMetadata,listAll,deleteObject}=tr('firebase/storage');
+(async()=>{
+ const env=await initializeTestEnvironment({projectId:'demo-lumen-isolated',firestore:{host:'127.0.0.1',port:8087,rules:fs.readFileSync('firestore.rules','utf8')},storage:{host:'127.0.0.1',port:9197,rules:fs.readFileSync('storage.rules','utf8')}});
+ const owner=env.authenticatedContext('tenant-a',{email_verified:true}),other=env.authenticatedContext('tenant-b',{email_verified:true}),unverified=env.authenticatedContext('tenant-noverify',{email_verified:false}),admin=env.authenticatedContext('stage-admin',{email_verified:true,lumenAdmin:true}),anon=env.unauthenticatedContext();
+ const fixture={displayName:'Fictional owner',username:'alpha-test',published:true};
+ let success=0;
+ async function check(name,operation,allowed){await (allowed?assertSucceeds(operation):assertFails(operation));success++;console.log('PASS '+name);}
+ try{
+  await env.withSecurityRulesDisabled(async context=>{const db=context.firestore();await setDoc(doc(db,'users','tenant-a'),{email:'fictional@example.invalid',fcmToken:'SYNTHETIC-NOT-A-REAL-TOKEN',isPremium:true});await setDoc(doc(db,'public_profiles','tenant-a'),{...fixture,isPremium:true});await setDoc(doc(db,'public_profiles','tenant-b'),{displayName:'Fictional private',username:'beta-test',published:false});await setDoc(doc(db,'users','tenant-a','content','contact'),{resumeUrl:'https://res.cloudinary.com/demo_cloud/raw/upload/v123/public/fictional.pdf'});await setDoc(doc(db,'users','tenant-b','content','contact'),{resumeUrl:'private fixture'});await setDoc(doc(db,'usernames','alpha-test'),{userId:'tenant-a'});await setDoc(doc(db,'domain_mappings','verified.test.invalid'),{userId:'tenant-a',active:true,verified:true});await setDoc(doc(db,'domain_mappings','unverified.test.invalid'),{userId:'tenant-a',active:true});await setDoc(doc(db,'analytics','global'),{totalVisits:0});});
+  const a=owner.firestore(), b=other.firestore(), n=anon.firestore(), u=unverified.firestore(), adm=admin.firestore();
+  await check('public projection readable',getDoc(doc(n,'public_profiles','tenant-a')),true);
+  await check('private projection denied',getDoc(doc(n,'public_profiles','tenant-b')),false);
+  await check('public projection list/enumeration denied',getDocs(collection(n,'public_profiles')),false);
+  await check('private account doc anonymous denied',getDoc(doc(n,'users','tenant-a')),false);
+  await check('private account doc cross-tenant denied',getDoc(doc(b,'users','tenant-a')),false);
+  await check('owner private account doc allowed',getDoc(doc(a,'users','tenant-a')),true);
+  await check('other user cannot edit owner account',updateDoc(doc(b,'users','tenant-a'),{email:'else@example.invalid'}),false);
+  await check('owner cannot self-upgrade private premium',updateDoc(doc(a,'users','tenant-a'),{isPremium:false}),false);
+  await check('owner cannot self-upgrade public premium',updateDoc(doc(a,'public_profiles','tenant-a'),{isPremium:false}),false);
+  await check('claim admin can update premium projection',updateDoc(doc(adm,'public_profiles','tenant-a'),{isPremium:false}),true);
+  await check('owner public name edit allowed',updateDoc(doc(a,'public_profiles','tenant-a'),{displayName:'Fictional updated'}),true);
+  await check('owner cannot store private fields in public profile',updateDoc(doc(a,'public_profiles','tenant-a'),{email:'hidden@example.invalid'}),false);
+  await check('unverified user cannot publish',setDoc(doc(u,'public_profiles','tenant-noverify'),{displayName:'Fictional',username:'noverify',published:true}),false);
+  await check('published contact readable',getDoc(doc(n,'users','tenant-a','content','contact')),true);
+  await check('unpublished contact not readable',getDoc(doc(n,'users','tenant-b','content','contact')),false);
+  await check('owner can edit own content',setDoc(doc(a,'users','tenant-a','content','hero'),{title:'Fictional'}),true);
+  await check('cross-tenant content edits denied',setDoc(doc(b,'users','tenant-a','content','hero'),{title:'No'}),false);
+  await check('public exact username map lookup',getDoc(doc(n,'usernames','alpha-test')),true);
+  await check('username map list denied',getDocs(collection(n,'usernames')),false);
+  await check('cannot steal existing username',setDoc(doc(b,'usernames','alpha-test'),{userId:'tenant-b'}),false);
+  await check('reserved username claim denied',setDoc(doc(b,'usernames','admin'),{userId:'tenant-b'}),false);
+  await check('owner can claim unused username',setDoc(doc(b,'usernames','beta-test'),{userId:'tenant-b'}),true);
+  await check('unverified custom domain claim denied',setDoc(doc(a,'domain_mappings','victim.test.invalid'),{userId:'tenant-a',active:true}),false);
+  await check('even custom-claim client cannot write domain verified map',setDoc(doc(adm,'domain_mappings','victim.test.invalid'),{userId:'tenant-a',active:true,verified:true}),false);
+  await check('public verified active domain lookup allowed',getDoc(doc(n,'domain_mappings','verified.test.invalid')),true);
+  await check('unverified domain map hidden',getDoc(doc(n,'domain_mappings','unverified.test.invalid')),false);
+  await check('anonymous analytics tampering denied',updateDoc(doc(n,'analytics','global'),{totalVisits:1}),false);
+  const msg={name:'Fictional visitor',email:'fictional@example.invalid',subject:'Synthetic',message:'Synthetic test',targetUserId:'tenant-a',status:'unread',timestamp:serverTimestamp()};
+  await check('valid public inquiry as bounded record allowed',setDoc(doc(n,'users','tenant-a','messages','msg-ok'),msg),true);
+  await check('anonymous cannot read inquiry',getDoc(doc(n,'users','tenant-a','messages','msg-ok')),false);
+  await check('cross-tenant cannot read inquiry',getDoc(doc(b,'users','tenant-a','messages','msg-ok')),false);
+  await check('owner reads inquiry',getDoc(doc(a,'users','tenant-a','messages','msg-ok')),true);
+  await check('inquiry arbitrary extra fields rejected',setDoc(doc(n,'users','tenant-a','messages','msg-bad'),{...msg,unexpected:'no'}),false);
+  await check('inquiry target ownership mismatch rejected',setDoc(doc(n,'users','tenant-a','messages','msg-bad2'),{...msg,targetUserId:'tenant-b'}),false);
+  await check('inquiry on unpublished profile denied',setDoc(doc(n,'users','tenant-b','messages','msg-bad3'),{...msg,targetUserId:'tenant-b'}),false);
+  const ab=owner.storage(), bb=other.storage(), nb=anon.storage(), data=new Uint8Array([37,80,68,70,45,1]);
+  await check('owner scoped public upload allowed',uploadBytes(ref(ab,'users/tenant-a/public/synthetic.pdf'),data,{contentType:'application/pdf'}),true);
+  await check('cross-user public overwrite denied',uploadBytes(ref(bb,'users/tenant-a/public/synthetic.pdf'),data,{contentType:'application/pdf'}),false);
+  await check('cross-user public delete denied',deleteObject(ref(bb,'users/tenant-a/public/synthetic.pdf')),false);
+  await check('public object metadata read allowed',getMetadata(ref(nb,'users/tenant-a/public/synthetic.pdf')),true);
+  await check('public storage list denied',listAll(ref(nb,'users/tenant-a/public')),false);
+  await check('owner private upload allowed',uploadBytes(ref(ab,'users/tenant-a/private/synthetic.pdf'),data,{contentType:'application/pdf'}),true);
+  await check('anonymous private read denied',getMetadata(ref(nb,'users/tenant-a/private/synthetic.pdf')),false);
+  await check('other user private read denied',getMetadata(ref(bb,'users/tenant-a/private/synthetic.pdf')),false);
+  await check('legacy broad storage write denied',uploadBytes(ref(ab,'legacy/synthetic.pdf'),data,{contentType:'application/pdf'}),false);
+  await check('unapproved media type denied',uploadBytes(ref(ab,'users/tenant-a/public/fixture.html'),new Uint8Array([1]),{contentType:'text/html'}),false);
+  // Also exercise actual local Auth emulator onboarding; no real email/provider invocation.
+  const localApp=initializeApp({apiKey:'synthetic-emulator-only',projectId:'demo-lumen-isolated',authDomain:'demo-lumen-isolated.firebaseapp.com'},'auth-staging-'+randomBytes(4).toString('hex'));
+  try {
+    const auth=getAuth(localApp);connectAuthEmulator(auth,'http://127.0.0.1:9097',{disableWarnings:true});
+    const db=getFirestore(localApp);connectFirestoreEmulator(db,'127.0.0.1',8087);
+    const email='local-emulator-'+randomBytes(4).toString('hex')+'@example.invalid';
+    const credential=await createUserWithEmailAndPassword(auth,email,randomBytes(24).toString('hex'));const uid=credential.user.uid;
+    assert.equal(credential.user.emailVerified,false);
+    await check('actual emulator-authenticated unverified user cannot publish',setDoc(doc(db,'public_profiles',uid),{displayName:'Fictional actual auth',username:'fixture-auth-stage',published:true}),false);
+    await sendEmailVerification(credential.user);
+    const codes=await fetch('http://127.0.0.1:9097/emulator/v1/projects/demo-lumen-isolated/oobCodes');if(!codes.ok)throw Error('Local emulator verification code unavailable');
+    const code=(await codes.json()).oobCodes?.find(x=>x.email===email&&x.requestType==='VERIFY_EMAIL')?.oobCode;
+    if(!code)throw Error('Local emulator did not create verification code');
+    await applyActionCode(auth,code);await reload(credential.user);await credential.user.getIdToken(true);assert.equal(credential.user.emailVerified,true);
+    await check('verified actual emulator user can create own published projection',setDoc(doc(db,'public_profiles',uid),{displayName:'Fictional verified',username:'fixture-auth-stage',published:true}),true);
+    await check('verified actual emulator user may create own private account doc',setDoc(doc(db,'users',uid),{displayName:'Fictional verified',email}),true);
+    await check('owner cannot set private premium subscription field',updateDoc(doc(db,'users',uid),{isPremium:true}),false);
+    await check('verified actual emulator user cannot modify another tenant',updateDoc(doc(db,'public_profiles','tenant-a'),{displayName:'Unauthorized'}),false);
+  } finally {await deleteApp(localApp);}
+  assert.ok(success>=40);console.log(`PASS ${success}/${success} emulator checks`);
+ }finally{await env.cleanup();}
+})().catch(e=>{console.error(e.message);process.exitCode=1});

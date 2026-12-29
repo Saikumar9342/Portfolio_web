@@ -1,152 +1,99 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null
-        && request.auth.token.email == "pasumarthisaikumar6266@gmail.com";
+    function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.get('email_verified', false) == true; }
+    function isAdmin() { return verified() && request.auth.token.get('lumenAdmin', false) == true; }
+    function isOwner(uid) { return verified() && request.auth.uid == uid; }
+    function published(uid) {
+      return exists(/databases/$(database)/documents/public_profiles/$(uid))
+        && get(/databases/$(database)/documents/public_profiles/$(uid)).data.published == true;
     }
-
-    function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
+    function readPortfolio(uid) { return isOwner(uid) || isAdmin() || published(uid); }
+    function validUsername(username) {
+      return username is string && username.matches('^[a-z0-9][a-z0-9_-]{2,29}$')
+        && !(username in ['admin','api','atom','lumen','anithix','orbis','root','support','www']);
     }
-
-    function isSignedIn() {
-      return request.auth != null;
+    function validPublicProfile(data) {
+      return data.keys().hasOnly(['displayName','username','published','isPremium'])
+        && data.keys().hasAll(['displayName','username','published'])
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 100
+        && validUsername(data.username) && data.published is bool
+        && (!('isPremium' in data) || data.isPremium is bool);
     }
-
-    // Global live portfolio (single public website entrypoint)
-    match /content/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+    function isValidMessage(data, uid) {
+      return data.keys().hasOnly(['name','email','subject','message','targetUserId','status','timestamp'])
+        && data.keys().hasAll(['name','email','subject','message','targetUserId','status','timestamp'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.email is string && data.email.size() <= 254 && data.email.matches('.+@.+\\..+')
+        && data.subject is string && data.subject.size() <= 200
+        && data.message is string && data.message.size() > 0 && data.message.size() <= 5000
+        && data.targetUserId == uid && data.status == 'unread' && data.timestamp == request.time;
     }
-
-    // Global live projects
-    match /projects/{projectId} {
-      allow read: if true;
-      allow write: if isAdmin();
+    // Only explicitly published profile fields live in this separate collection. Never copy private account docs here.
+    match /public_profiles/{uid} {
+      allow get: if isOwner(uid) || isAdmin() || (resource.data.published == true && validPublicProfile(resource.data));
+      allow list: if false;
+      allow create: if (isOwner(uid) || isAdmin()) && validPublicProfile(request.resource.data)
+        && (isAdmin() || !('isPremium' in request.resource.data));
+      allow update: if (isOwner(uid) || isAdmin()) && validPublicProfile(request.resource.data)
+        && (isAdmin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isPremium']));
+      allow delete: if isOwner(uid) || isAdmin();
     }
-
-    // Multi-user portfolios
-    match /users/{userId}/content/{docId} {
-      allow read: if true;
-      allow write: if isOwner(userId) || isAdmin();
+    // User/account records and all sensitive subscriptions remain private.
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (isOwner(uid) && !request.resource.data.keys().hasAny(['isPremium','plan','status','membershipUpdatedAt','totalVisits']));
+      allow update: if isAdmin() || (isOwner(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isPremium','plan','status','membershipUpdatedAt','totalVisits']));
+      allow delete: if isOwner(uid) || isAdmin();
+      match /content/{document} { allow read: if readPortfolio(uid); allow write: if isOwner(uid) || isAdmin(); }
+      match /projects/{document} { allow read: if readPortfolio(uid); allow write: if isOwner(uid) || isAdmin(); }
+      match /languages/{language} {
+        allow read: if readPortfolio(uid); allow write: if isOwner(uid) || isAdmin();
+        match /content/{document} { allow read: if readPortfolio(uid); allow write: if isOwner(uid) || isAdmin(); }
+        match /projects/{document} { allow read: if readPortfolio(uid); allow write: if isOwner(uid) || isAdmin(); }
+      }
+      match /languages_config/{document=**} { allow read,write: if isOwner(uid) || isAdmin(); }
+      match /settings/design { allow read: if readPortfolio(uid); allow write: if isOwner(uid) || isAdmin(); }
+      match /private/{document=**} { allow read,write: if isOwner(uid) || isAdmin(); }
+      match /billing/{document=**} { allow read: if isOwner(uid) || isAdmin(); allow write: if isAdmin(); }
+      match /messages/{messageId} {
+        allow create: if published(uid) && isValidMessage(request.resource.data, uid);
+        allow read,delete,update: if isOwner(uid) || isAdmin();
+      }
     }
-
-    match /users/{userId}/projects/{projectId} {
-      allow read: if true;
-      allow write: if isOwner(userId) || isAdmin();
+    // Global legacy portfolio content is intentionally public; only custom-claim administrator writes.
+    match /content/{document} { allow read: if true; allow write: if isAdmin(); }
+    match /projects/{document} { allow read: if true; allow write: if isAdmin(); }
+    match /languages/{language} {
+      allow read: if true; allow write: if isAdmin();
+      match /content/{document} { allow read: if true; allow write: if isAdmin(); }
+      match /projects/{document} { allow read: if true; allow write: if isAdmin(); }
     }
-
-    // Public profile metadata
-    match /users/{userId} {
-      allow read: if true; // Needs to be true for website to load bio/name
-      allow create: if isOwner(userId) || isAdmin()
-        || (request.resource.data.keys().hasOnly(['totalVisits']) && request.resource.data.totalVisits == 1);
-      allow update: if isOwner(userId) || isAdmin() 
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalVisits']) && request.resource.data.totalVisits == resource.data.get('totalVisits', 0) + 1);
-      allow delete: if isOwner(userId) || isAdmin();
-    }
-
-    // Global Analytics (for counting total traffic)
-    match /analytics/{docId} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['totalVisits']) && request.resource.data.totalVisits == 1;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalVisits']) && request.resource.data.totalVisits == resource.data.get('totalVisits', 0) + 1;
-      allow delete: if isAdmin();
-    }
-
-    // Username -> user routing map
-    match /usernames/{username} {
-      allow read: if true;
-      allow create: if isSignedIn()
-        && request.resource.data.userId == request.auth.uid
-        && !exists(/databases/$(database)/documents/usernames/$(username));
-      allow update: if isAdmin()
-        || (isSignedIn()
-            && resource.data.userId == request.auth.uid
-            && request.resource.data.userId == request.auth.uid);
-      allow delete: if isAdmin()
-        || (isSignedIn() && resource.data.userId == request.auth.uid);
-    }
-
-    // Custom domain -> user routing map
-    match /domain_mappings/{domain} {
-      allow read: if true;
-      allow create: if isSignedIn()
-        && request.resource.data.userId == request.auth.uid;
-      allow update: if isAdmin()
-        || (isSignedIn()
-            && resource.data.userId == request.auth.uid
-            && request.resource.data.userId == request.auth.uid);
-      allow delete: if isAdmin()
-        || (isSignedIn() && resource.data.userId == request.auth.uid);
-    }
-
-    // User-specific messages/inquiries
-    match /users/{userId}/messages/{messageId} {
-      allow create: if isValidMessage(request.resource.data);
-      allow read, delete, update: if isOwner(userId) || isAdmin();
-    }
-
-    // Global Messages/Inquiries
+    match /settings/design { allow read: if true; allow write: if isAdmin(); }
+    match /languages_config/{document=**} { allow read,write: if isAdmin(); }
     match /messages/{messageId} {
-      allow create: if isValidMessage(request.resource.data);
-      allow read, delete: if isAdmin();
-      allow update: if isAdmin();
+      allow create: if isValidMessage(request.resource.data, null);
+      allow read,delete,update: if isAdmin();
     }
-
-    // Private user data (FCM tokens, etc)
-    match /users/{userId}/private/{docId} {
-      allow read, write: if isOwner(userId) || isAdmin();
+    match /analytics/{document} { allow read,write: if isAdmin(); }
+    // Mapping claims are owner-only with exact fields, no changes to another owner's mapping.
+    match /usernames/{username} {
+      allow get: if validUsername(username) && (isOwner(resource.data.userId) || isAdmin() || published(resource.data.userId));
+      allow list: if false;
+      allow create: if validUsername(username) && verified() && request.resource.data.keys().hasOnly(['userId'])
+        && request.resource.data.userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
     }
-
-    // Billing & Subscription state (source of truth for premium access)
-    match /users/{userId}/billing/{docId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow write: if isAdmin();
+    // DNS ownership verification is out of scope for the client. Server/admin only; fail closed until verified.
+    match /domain_mappings/{domain} {
+      allow get: if isAdmin() || (resource.data.keys().hasOnly(['userId','active','verified'])
+        && resource.data.active == true && resource.data.verified == true && published(resource.data.userId));
+      allow list: if isAdmin();
+      allow create,update,delete: if false;
     }
-
-    // Helper for message validation
-    function isValidMessage(data) {
-      return data.name is string && data.name.size() > 0 && data.name.size() < 100
-          && data.email is string && data.email.matches('.+@.+\\..+')
-          && data.message is string && data.message.size() > 0 && data.message.size() < 5000;
-    }
-
-    // Languages (Global and User-Specific)
-    match /languages/{document=**} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    
-    match /users/{userId}/languages/{document=**} {
-      allow read: if true;
-      allow write: if isOwner(userId) || isAdmin();
-    }
-
-    // Language configuration details
-    match /languages_config/{document=**} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /users/{userId}/languages_config/{document=**} {
-      allow read: if true;
-      allow write: if isOwner(userId) || isAdmin();
-    }
-
-    // Settings (Global and User-Specific)
-    match /settings/{document=**} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    match /users/{userId}/settings/{document=**} {
-      allow read: if true;
-      allow write: if isOwner(userId) || isAdmin();
-    }
+    match /{document=**} { allow read,write: if false; }
   }
 }
-
-
