@@ -66,3 +66,11 @@ export function assembleArchive(projects: Project[]): ArchiveEntry[] {
   });
   return [...leading,...extra.map((p,i):ArchiveEntry=>({key:"live-"+p.id,title:p.title||"Untitled project",kind:p.category||"Portfolio project",category:normalize(p.title)==="anithix"?"products":"work",status:"Portfolio record",description:p.description||"",detail:p.fullDescription,role:p.role,techStack:p.techStack,sourceId:p.id,cover:imageUrl(p.imageUrl)||knownProfessionalCover(p.title),provenance:imageUrl(p.imageUrl)?"Project image supplied through the portfolio manager.":knownProfessionalCover(p.title)?artworkNote:undefined,accent:["#a58f78","#7f9279","#7b8c9d"][i%3],liveLink:safeWebUrl(p.liveLink),githubLink:safeWebUrl(p.githubLink)}))];
 }
+
+
+// Resolve old Firestore IDs only against the exact public records already present
+// in the canonical archive. Editorial slugs remain the preferred share URL.
+export function resolveArchiveProject(entries: ArchiveEntry[], key: string): ArchiveEntry | undefined {
+  return entries.find(entry => entry.key === key) ||
+    (key.startsWith("live-") ? entries.find(entry => entry.sourceId === key.slice(5)) : undefined);
+}

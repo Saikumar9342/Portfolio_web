@@ -6,7 +6,7 @@ const source = fs.readFileSync(path.join(__dirname,'../components/portfolio/spat
 const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
 const moduleObject={exports:{}};
 new Function('exports','module',output)(moduleObject.exports,moduleObject);
-const {assembleArchive,safeWebUrl}=moduleObject.exports;
+const {assembleArchive,safeWebUrl,resolveArchiveProject}=moduleObject.exports;
 const mk=(id,title,imageUrl='',extra={})=>({id,title,imageUrl,description:'Dynamic project '+title,category:'Professional Work',techStack:['React'],...extra});
 const projects=[mk('live-grav','Graviton','https://example.test/new.webp'),mk('live-be','Bebridg','',{liveLink:'https://example.test/be'}),mk('live-anithix','Anithix'),mk('sugar','SugarERP'),mk('cards','Commercial Cards Portal (AFS - MADAAR, GIB)'),mk('boi','BOI Web - Card Management Portal'),mk('apps','Internal WebView - Based Mobile Apps'),mk('wfm','WFM Mobile App (Workforce Management)'),mk('other','Unmapped important work','https://example.test/custom.jpg')];
 const all=assembleArchive(projects);
@@ -24,3 +24,10 @@ assert.equal(safeWebUrl('javascript:alert(1)'),undefined);
 assert.equal(assembleArchive([mk('after','SugarERP','https://example.test/owner-updated.webp')]).find(a=>a.sourceId==='after').cover,'https://example.test/owner-updated.webp');
 assert.ok(assembleArchive([]).every(a=>!a.sourceId));
 console.log('Archive model passed: all dynamic records retained, exact overlaps deduped, sensitive claims avoided, owner image precedence, URL safety and fallback covers verified.');
+
+assert.equal(resolveArchiveProject(all,'live-live-grav').key,'graviton');
+assert.equal(resolveArchiveProject(all,'live-cards').sourceId,'cards');
+assert.equal(resolveArchiveProject(all,'orbis').key,'orbis');
+assert.equal(resolveArchiveProject(all,'live-private-unknown'),undefined);
+assert.equal(resolveArchiveProject(assembleArchive([]),'live-live-grav'),undefined);
+console.log('Legacy aliases resolve only to existing canonical archive entries.');

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SAI_PORTFOLIO_UID, saiLegacyProjectLocation } from "./lib/sai-portfolio-routing";
 
 const INTERNAL_PATH_PREFIXES = ["/_next", "/api", "/favicon", "/robots.txt", "/sitemap.xml", "/site.webmanifest"];
 const PUBLIC_FILE = /\.[^/]+$/;
@@ -46,6 +47,11 @@ export async function middleware(request: NextRequest) {
     const host = normalizeHost(request.headers.get("host"));
     const pathname = request.nextUrl.pathname;
 
+    if (host) {
+        const legacy = saiLegacyProjectLocation(host, pathname);
+        if (legacy) return NextResponse.redirect(new URL(legacy, request.url), { status: 308 });
+    }
+
     if (!host || shouldBypass(pathname)) {
         return NextResponse.next();
     }
@@ -78,7 +84,7 @@ export async function middleware(request: NextRequest) {
 
     // High-Priority Fail-safe for saikumar.is-a.dev
     if (!userId && (host === "saikumar.is-a.dev" || host === "www.saikumar.is-a.dev")) {
-        userId = "W8ScjbrMSuXBaQm5IWCQ5E6bAsk2";
+        userId = SAI_PORTFOLIO_UID;
     }
 
     if (userId) {

@@ -11,7 +11,7 @@ import orbitStyles from "@/components/portfolio/orbit-archive.module.css";
 
 // Scope the approved appearance to the exact existing owner profile. This value
 // already exists in the domain-routing fail-safe; it is not a credential.
-const SAI_PORTFOLIO_UID = "W8ScjbrMSuXBaQm5IWCQ5E6bAsk2";
+import { SAI_PORTFOLIO_UID } from "@/lib/sai-portfolio-routing";
 const SpatialArchive = dynamic(() => import("@/components/portfolio/spatial-archive").then(m => m.SpatialArchive), {ssr:false, loading:()=> <ArchiveLoading/>});
 /* eslint-disable @next/next/no-img-element -- optimized local editorial WebP is intentionally eligible for immediate browser discovery. */
 function ArchiveLoading(){return <main className={orbitStyles.loading} role="status" aria-live="polite"><span className={orbitStyles.loadingLabel}>Selected work · Connecting portfolio</span><div className={orbitStyles.loadingArt}><img src="/spatial-archive/v18-art/orbis.webp" alt="Orbis original editorial concept artwork" fetchPriority="high" decoding="async"/><img src="/spatial-archive/v18-art/studio.webp" alt="Anithix Studio original editorial concept artwork" loading="lazy" decoding="async"/><img src="/spatial-archive/v18-art/atom.webp" alt="Atom original editorial concept artwork" loading="lazy" decoding="async"/></div><div className={orbitStyles.loadingDock}><strong>Sai Kumar.</strong><span>Software &amp; product engineer</span><span>Connecting selected work…</span></div></main>}
