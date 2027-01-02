@@ -18,7 +18,7 @@ export type Door={room:HouseRoom;rect:Rect;hinge?:"left"|"right";label?:string;c
 type Geometry={width:number;height:number;doors:Door[];wall?:Rect;screen?:Rect;wardrobe?:Rect;kitchenBoard?:Rect;officeScreen?:Rect};
 export const roomNames:Record<HouseRoom,string>={entrance:"Entrance",hall:"Hall",gallery:"Project gallery",study:"Career study",screening:"Screening room",bedroom:"Quiet room",kitchen:"Skills kitchen",passage:"Kitchen passage",office:"Office"};
 const HOUSE="/spatial-archive/house";
-export function roomImage(room:HouseRoom){return `${HOUSE}/${room==="gallery"?"gallery":room}.webp`;}
+export function roomImage(room:HouseRoom){return `${HOUSE}/${room==="entrance"?"entrance-refined":room==="gallery"?"gallery":room}.webp`;}
 const decodedRooms=new Set<HouseRoom>();
 let pendingImage:{room:HouseRoom;promise:Promise<boolean>}|null=null;
 export function prefetchRoomImage(room:HouseRoom):Promise<boolean>{

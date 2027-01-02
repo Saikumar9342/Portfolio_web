@@ -11,14 +11,16 @@ import styles from "./house-archive.module.css";
 import {PanoramaHall,isPanoramaHall,panoramaHeading,panoramaDoorHeading} from "./house-panorama";
 
 type Props={entries:ArchiveEntry[];data:PortfolioContent;profileState:HouseProfileState;onProfile:(sheet:ProfileSheet,el:HTMLElement)=>void;projectsState:"loading"|"ready"|"unavailable";onOpen:(entry:ArchiveEntry,el:HTMLButtonElement)=>void;dock:HTMLElement|null};
-type Phase="entrance"|"approach"|"open"|"threshold"|"inside";
+type Phase="arrival"|"walking"|"returning"|"entrance"|"approach"|"open"|"threshold"|"inside";
 type Bay={entry:ArchiveEntry;number:number;exit?:false}|{entry:null;number:0;exit?:boolean};
 const mod=(n:number,m:number)=>((n%m)+m)%m;
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 const pad=(n:number)=>String(n).padStart(2,"0");
 const reduced=()=>typeof window!=="undefined"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const HOUSE="/spatial-archive/house";
-const introText:Record<Phase,string>={entrance:"At the entrance",approach:"Approaching the door",open:"Opening the door",threshold:"Through the threshold",inside:"Inside the house"};
+let arrivalDecode:Promise<boolean>|undefined;
+function prefetchArrival(){if(arrivalDecode)return arrivalDecode;arrivalDecode=new Promise<boolean>(resolve=>{const image=new Image();let settled=false;const finish=(ok:boolean)=>{if(settled)return;settled=true;clearTimeout(timer);if(!ok)arrivalDecode=undefined;resolve(ok)};const timer=window.setTimeout(()=>finish(false),4500);image.onload=()=>image.decode?image.decode().then(()=>finish(true),()=>finish(true)):finish(true);image.onerror=()=>finish(false);image.src=HOUSE+"/arrival.webp"});return arrivalDecode}
+const introText:Record<Phase,string>={arrival:"At the garden path",walking:"Walking to the entrance",returning:"Returning to the garden",entrance:"At the entrance",approach:"Approaching the door",open:"Opening the door",threshold:"Through the threshold",inside:"Inside the house"};
 
 function ProjectBay({entry,number,total,enabled,onOpen,allowPreview}:{entry:ArchiveEntry;number:number;total:number;enabled:boolean;onOpen:(entry:ArchiveEntry,el:HTMLButtonElement)=>void;allowPreview:()=>boolean}){
  const [failed,setFailed]=useState(false);
@@ -59,9 +61,10 @@ function ScreeningBay({entry,enabled,allowAction}:{entry:ArchiveEntry|undefined;
 
 export function HouseArchive({entries,projectsState,onOpen,dock,data,profileState,onProfile}:Props){
  const [room,setRoom]=useState<HouseRoom>(()=>initialHouseRoom()),roomRef=useRef<HouseRoom>(room),[transition,setTransition]=useState<RoomTransition|null>(null),transitionRef=useRef(false),transitionToken=useRef(0),[roomError,setRoomError]=useState("");
- const [phase,setPhase]=useState<Phase>(()=>initialHouseRoom()!=="entrance"?"inside":"entrance"),phaseRef=useRef<Phase>(phase),stage=useRef<HTMLDivElement>(null),camera=useRef<HTMLDivElement>(null),overlay=useRef<HTMLDivElement>(null);
+ const [phase,setPhase]=useState<Phase>(()=>initialHouseRoom()!=="entrance"?"inside":"arrival"),phaseRef=useRef<Phase>(phase),stage=useRef<HTMLDivElement>(null),camera=useRef<HTMLDivElement>(null),overlay=useRef<HTMLDivElement>(null);
  const initialScale=useRef(1),timers=useRef<number[]>([]),raf=useRef(0),heading=useRef(0),target=useRef(0),pitch=useRef(0),targetPitch=useRef(0),activeRef=useRef(0),suppressed=useRef(0),moving=useRef(false);
- const [currentIndex,setCurrentIndex]=useState(0);
+ const [currentIndex,setCurrentIndex]=useState(0),[bell,setBell]=useState(false);
+ useEffect(()=>{if(!bell)return;const timer=window.setTimeout(()=>setBell(false),1600);return()=>clearTimeout(timer)},[bell]);
  const [panoramaUnavailable,setPanoramaUnavailable]=useState(false),panoramaUnavailableRef=useRef(false);
  const panoramic=(r:HouseRoom)=>isPanoramaHall(r)&&!panoramaUnavailableRef.current;
  const fallbackPanorama=()=>{panoramaUnavailableRef.current=true;setPanoramaUnavailable(true);heading.current=0;target.current=0;pitch.current=0;targetPitch.current=0;paint()};
@@ -74,7 +77,8 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
  const setScene=(next:Phase)=>{phaseRef.current=next;setPhase(next)};
  const settleRoom=(next:HouseRoom,record=true)=>{
    clearTimers();stopEditorialPreview();transitionToken.current++;transitionRef.current=false;setTransition(null);setRoomError("");
-   roomRef.current=next;setRoom(next);setScene(next==="entrance"?"entrance":"inside");
+   const previous=roomRef.current;roomRef.current=next;setRoom(next);setScene(next==="entrance"?(previous!=="entrance"&&!reduced()?"returning":"arrival"):"inside");
+   if(next==="entrance"&&phaseRef.current==="returning"){transitionRef.current=true;timers.current.push(window.setTimeout(()=>{transitionRef.current=false;setScene("arrival");layoutEntrance()},1600))}
    if(record)changeHouseUrl(next);
    target.current=panoramic(next)?panoramaHeading(next):0;heading.current=target.current;pitch.current=0;targetPitch.current=0;activeRef.current=0;setCurrentIndex(0);moving.current=false;pointer.current=null;
    if(raf.current)cancelAnimationFrame(raf.current);raf.current=0;stage.current?.removeAttribute("data-look-moving");stage.current?.removeAttribute("data-drag");
@@ -83,13 +87,13 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
  const moveRoom=(next:HouseRoom,door?:Door)=>{
    const from=roomRef.current;if(from===next||transitionRef.current)return;
    if(panoramic(from)&&panoramic(next)){roomRef.current=next;setRoom(next);changeHouseUrl(next);const base=panoramaHeading(next);travel(base+Math.round((heading.current-base)/360)*360,0);return}
-   if(from==="entrance"&&next==="hall"&&phaseRef.current==="entrance"){begin();return}
+   if(from==="entrance"&&next==="hall"){if(phaseRef.current==="arrival"){walkToDoor();return}if(phaseRef.current==="entrance"){begin();return}}
    if(reduced()){settleRoom(next);return}
    stopEditorialPreview();clearTimers();transitionRef.current=true;setRoomError("");
    const token=++transitionToken.current;
    setTransition({from,to:next,step:"preparing",door});
    if(panoramic(from)){const angle=next==="hall"||next==="passage"?panoramaHeading(next):panoramaDoorHeading(next);if(angle!==undefined)travel(angle+Math.round((heading.current-angle)/360)*360,0)}else if(from!=="gallery")travel(0,0);
-   void prefetchRoomImage(next).then(ok=>{
+   void (next==="entrance"?Promise.all([prefetchArrival(),prefetchRoomImage(next)]).then(results=>results.every(Boolean)):prefetchRoomImage(next)).then(ok=>{
      if(token!==transitionToken.current)return;
      if(!ok){transitionRef.current=false;setTransition(null);setRoomError("This room could not load. Please try its door again.");return}
      if(reduced()){settleRoom(next);return}
@@ -106,7 +110,7 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
      }else openDoor();
    });
  };
- const layoutEntrance=()=>{const s=stage.current,o=overlay.current;if(!s||!o)return;initialScale.current=Math.max(s.clientWidth/1672,s.clientHeight/941);if(phaseRef.current==="entrance")o.style.setProperty("--camera-scale",String(initialScale.current))};
+ const layoutEntrance=()=>{const s=stage.current,o=overlay.current;if(!s||!o)return;s.scrollTop=0;s.scrollLeft=0;o.scrollTop=0;o.scrollLeft=0;initialScale.current=Math.max(s.clientWidth/1672,s.clientHeight/941);if(["arrival","walking","returning","entrance"].includes(phaseRef.current)){o.style.setProperty("--camera-scale",String(initialScale.current));o.style.setProperty("--arrival-scale",String(initialScale.current))}};
  const paint=()=>{
    const s=stage.current,c=camera.current;if(!s)return;
    const isGallery=roomRef.current==="gallery",isHall=panoramic(roomRef.current),w=s.clientWidth,h=s.clientHeight;
@@ -139,6 +143,10 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
  const centerLook=()=>{const base=panoramic(roomRef.current)?panoramaHeading(roomRef.current):0;travel(roomRef.current==="gallery"||panoramic(roomRef.current)?base+Math.round((target.current-base)/360)*360:0,0)};
  const nudge=(dir:number)=>{const step=360/baysRef.current.length;if(roomRef.current!=="gallery")return;travel(Math.round(target.current/step)*step+step*dir)};
  const finishEntrance=()=>{const token=++transitionToken.current;clearTimers();transitionRef.current=true;void prefetchRoomImage("hall").then(ok=>{if(token!==transitionToken.current)return;if(ok)settleRoom("hall");else{transitionRef.current=false;setScene("entrance");layoutEntrance();setRoomError("The hall could not load. Please try again.")}})};
+ const walkToDoor=()=>{
+    if(phaseRef.current!=="arrival"||transitionRef.current)return;clearTimers();transitionRef.current=true;setRoomError("");const token=++transitionToken.current;travel(0,0);
+    void prefetchRoomImage("entrance").then(ok=>{if(token!==transitionToken.current)return;if(!ok){transitionRef.current=false;setRoomError("The entrance could not load. Please try again.");return}if(reduced()){transitionRef.current=false;setScene("entrance");layoutEntrance();return}setScene("walking");timers.current.push(window.setTimeout(()=>{transitionRef.current=false;setScene("entrance");layoutEntrance();stage.current?.focus({preventScroll:true})},1650))});
+ };
  const begin=()=>{
     if(phaseRef.current!=="entrance"||transitionRef.current)return;if(reduced()){finishEntrance();return;}
     clearTimers();stopEditorialPreview();transitionRef.current=true;const o=overlay.current,s=stage.current;if(!o||!s){finishEntrance();return}
@@ -159,16 +167,16 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
  // eslint-disable-next-line react-hooks/exhaustive-deps
  useEffect(()=>{
     const s=stage.current;if(!s)return;
-    const wheel=(e:WheelEvent)=>{if((e.target as Element|null)?.closest("[data-camera-ui],dialog"))return;e.preventDefault();if(phaseRef.current==="entrance"){return}if(phaseRef.current!=="inside"||(roomRef.current!=="gallery"&&!panoramic(roomRef.current))||transitionRef.current)return;travel(target.current+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*.075*(e.deltaMode===1?18:1))};
+    const wheel=(e:WheelEvent)=>{if((e.target as Element|null)?.closest("[data-camera-ui],dialog"))return;e.preventDefault();if(phaseRef.current==="entrance"||phaseRef.current==="arrival"){return}if(phaseRef.current!=="inside"||(roomRef.current!=="gallery"&&!panoramic(roomRef.current))||transitionRef.current)return;travel(target.current+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*.075*(e.deltaMode===1?18:1))};
     const resize=new ResizeObserver(()=>{paint();layoutEntrance()});resize.observe(s);s.addEventListener("wheel",wheel,{passive:false});
     const visibility=()=>{if(document.hidden){stopEditorialPreview();if(raf.current)cancelAnimationFrame(raf.current);raf.current=0;moving.current=false}else{heading.current=target.current;pitch.current=targetPitch.current;paint()}};
-    const query=window.matchMedia("(prefers-reduced-motion: reduce)"),onMotion=()=>{if(query.matches){stopEditorialPreview();if(phaseRef.current!=="inside")finishEntrance();heading.current=target.current;pitch.current=targetPitch.current;paint()}};
+    const query=window.matchMedia("(prefers-reduced-motion: reduce)"),onMotion=()=>{if(query.matches){stopEditorialPreview();if(phaseRef.current==="walking"||phaseRef.current==="returning"){clearTimers();transitionRef.current=false;setScene(phaseRef.current==="walking"?"entrance":"arrival");layoutEntrance()}else if(phaseRef.current==="approach"||phaseRef.current==="open"||phaseRef.current==="threshold")finishEntrance();heading.current=target.current;pitch.current=targetPitch.current;paint()}};
     const pop=()=>{const next=initialHouseRoom();if(roomRef.current!==next)settleRoom(next,false)};window.addEventListener("popstate",pop);document.addEventListener("visibilitychange",visibility);query.addEventListener("change",onMotion);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- invalidate every pending room request on unmount, rather than a captured token.
     return()=>{transitionToken.current++;clearTimers();window.removeEventListener("popstate",pop);resize.disconnect();s.removeEventListener("wheel",wheel);document.removeEventListener("visibilitychange",visibility);query.removeEventListener("change",onMotion);if(raf.current)cancelAnimationFrame(raf.current);stopEditorialPreview()}
  },[]);
  const down=(e:PointerEvent<HTMLDivElement>)=>{
-   if(transitionRef.current||!(phaseRef.current==="inside"||phaseRef.current==="entrance")||(e.pointerType==="mouse"&&e.button!==0)||!e.isPrimary)return;
+   if(transitionRef.current||!(phaseRef.current==="inside"||phaseRef.current==="entrance"||phaseRef.current==="arrival")||(e.pointerType==="mouse"&&e.button!==0)||!e.isPrimary)return;
    if((e.target as HTMLElement).closest("[data-camera-ui],input,select,textarea"))return;
    pointer.current={id:e.pointerId,x:e.clientX,y:e.clientY,a:target.current,p:targetPitch.current,moved:false};
  };
@@ -207,17 +215,18 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
    {(room==="hall"||room==="passage")&&!panoramaUnavailable&&<PanoramaHall room={room} transition={transition} onMove={moveRoom} onFallback={fallbackPanorama}/>}
    {room!=="entrance"&&room!=="gallery"&&(!isPanoramaHall(room)||panoramaUnavailable)&&<HouseRoomScene key={room} room={room as InteriorRoom} transition={transition} entries={entries} data={data} profileState={profileState} onMove={moveRoom} onProfile={onProfile} onOpen={open}/>}
    {room!=="entrance"&&<><HouseMap room={room} disabled={Boolean(transition)} onMove={moveRoom}/><button type="button" className={styles.roomBack} data-camera-ui aria-label={room==="hall"?"Return to entrance":(room==="kitchen"||room==="office")?"Return to kitchen passage":"Return to hall"} disabled={Boolean(transition)} onClick={()=>moveRoom(room==="hall"?"entrance":(room==="kitchen"||room==="office")?"passage":"hall")}>← <span>{room==="hall"?"Outside":(room==="kitchen"||room==="office")?"Passage":"Hall"}</span></button></>}
-   {!transition&&phase!=="approach"&&phase!=="open"&&phase!=="threshold"&&<div className={styles.lookControls} data-camera-ui><span>{room==="gallery"||panoramic(room)?"Drag to look 360° · Scroll to turn":"Drag to look around"}</span><button type="button" aria-label="Center camera view" title="Center view (Home)" onClick={()=>{centerLook();stage.current?.focus({preventScroll:true})}}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Center</span></button></div>}
+   {!transition&&phase!=="approach"&&phase!=="open"&&phase!=="threshold"&&phase!=="walking"&&phase!=="returning"&&<div className={styles.lookControls} data-camera-ui><span>{room==="gallery"||panoramic(room)?"Drag to look 360° · Scroll to turn":"Drag to look around"}</span><button type="button" aria-label="Center camera view" title="Center view (Home)" onClick={()=>{centerLook();stage.current?.focus({preventScroll:true})}}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Center</span></button></div>}
    {roomError&&<div className={styles.roomError} role="alert">{roomError}</div>}
    {room==="entrance"&&<div ref={overlay} className={styles["entry-overlay"]} data-phase={phase} data-open={phase==="open"||phase==="threshold"?"true":undefined} data-finished={phase==="inside"?"true":undefined} aria-hidden={phase==="inside"}>
-    <div className={styles["exterior-world"]}><div className={styles.facade}/><div className={styles.housePlaque}><i/><h1>Sai Kumar</h1><span>SOFTWARE &amp; PRODUCT ENGINEER</span></div><div className={styles.doorway} data-house-door>
-     <div className={styles.portal} style={phase!=="entrance"?{backgroundImage:`url("${roomImage("hall")}")`,backgroundSize:"cover",backgroundPosition:"center"}:undefined}/>
+    {(phase==="arrival"||phase==="walking"||phase==="returning")&&<div className={styles.arrivalWorld} data-arrival-world aria-hidden={phase!=="arrival"}><div className={styles.arrivalPhoto}/><div className={styles.arrivalPlaque}><small>HOUSE OF WORK</small><h1>Sai Kumar</h1><span>Software &amp; product engineer</span></div><button type="button" className={styles.arrivalDoor} aria-label="Walk up the garden path to the front door" onClick={walkToDoor} onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage("entrance")}} onFocus={()=>void prefetchRoomImage("entrance")} tabIndex={phase==="arrival"?0:-1}><i/><span>Walk to the door</span></button></div>}
+    {phase!=="arrival"&&<div className={styles["exterior-world"]} aria-hidden={phase==="walking"||phase==="returning"}><div className={styles.facade}/><div className={styles.housePlaque}><i/><h1>Sai Kumar</h1><span>SOFTWARE &amp; PRODUCT ENGINEER</span></div>{phase==="entrance"&&<button type="button" className={styles.exteriorDoorbell} data-doorbell data-ringing={bell} aria-label="Ring the doorbell" onClick={()=>setBell(true)}><span role={bell?"status":undefined}>{bell?"Doorbell rang":"Ring bell"}</span></button>}<div className={styles.doorway} data-house-door>
+     <div className={styles.portal} style={["approach","open","threshold"].includes(phase)?{backgroundImage:`url("${roomImage("hall")}")`,backgroundSize:"cover",backgroundPosition:"center"}:undefined}/>
 <button type="button" className={styles["door-leaf"]} aria-label="Open the front door" onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage("hall")}} onFocus={()=>void prefetchRoomImage("hall")} tabIndex={phase==="entrance"?0:-1} onClick={begin}/>
-    </div></div>
+    </div></div>}
     <div className={styles["entry-vignette"]}/>
 
 
-    <div className={styles["entry-action"]} data-camera-ui><button type="button" className={styles["enter-button"]} data-house-enter onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage("hall")}} disabled={phase!=="entrance"} tabIndex={phase==="entrance"?0:-1} onClick={begin}><span className={styles["enter-icon"]}>↗</span><span>{phase==="entrance"?"Enter the house":introText[phase]}</span></button><button type="button" className={styles["skip-entry"]} data-house-skip tabIndex={phase==="inside"?-1:0} onClick={finishEntrance}>Skip entrance</button></div>
+    <div className={styles["entry-action"]} data-camera-ui><button type="button" className={styles["enter-button"]} data-house-enter onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage(phase==="arrival"?"entrance":"hall")}} disabled={phase!=="entrance"&&phase!=="arrival"} tabIndex={phase==="entrance"||phase==="arrival"?0:-1} onClick={phase==="arrival"?walkToDoor:begin}><span className={styles["enter-icon"]} aria-hidden="true">↗</span><span>{phase==="arrival"?"Walk to the door":phase==="entrance"?"Open the door":introText[phase]}</span></button><button type="button" className={styles["skip-entry"]} data-house-skip tabIndex={phase==="inside"?-1:0} onClick={finishEntrance}>Skip entrance</button></div>
     <div className={styles["entry-disclosure"]}>Original architectural concept / Interactive portfolio</div>
    </div>}
   </div>
