@@ -24,6 +24,8 @@ export function useEditorialPreview(entry:ArchiveEntry,enabled=true){
   },[]);
   const start=useCallback((immediate=false)=>{
     if(!enabled||!entry.cover||!motionAllowed()||timer.current!==null||releaseActive===stop)return;
+    // Touch-only devices use the explicit case Play control; ignore incidental compatibility focus/hover.
+    if(!immediate&&!window.matchMedia("(any-hover: hover)").matches)return;
     const activate=()=>{timer.current=null;if(!motionAllowed())return;releaseActive?.();releaseActive=stop;setActive(true)};
     if(immediate)activate();else timer.current=window.setTimeout(activate,140);
   },[enabled,entry.cover,stop]);
