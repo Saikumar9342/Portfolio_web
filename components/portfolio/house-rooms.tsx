@@ -9,6 +9,7 @@ import {EditorialMotion,motionSource,screeningSource,stopEditorialPreview,useEdi
 import styles from "./house-rooms.module.css";
 import {KitchenWorkbench} from "./house-kitchen";
 import {HiddenPhone,ResumeNotebook,OfficePC} from "./house-personal";
+import {InterestJournal,LocalClock,type Interest} from "./house-objects";
 
 export type HouseRoom="entrance"|"hall"|"gallery"|"study"|"screening"|"bedroom"|"kitchen"|"passage"|"office";
 export type InteriorRoom=Exclude<HouseRoom,"entrance"|"gallery">;
@@ -18,7 +19,7 @@ export type Door={room:HouseRoom;rect:Rect;hinge?:"left"|"right";label?:string;c
 type Geometry={width:number;height:number;doors:Door[];wall?:Rect;screen?:Rect;wardrobe?:Rect;kitchenBoard?:Rect;officeScreen?:Rect};
 export const roomNames:Record<HouseRoom,string>={entrance:"Entrance",hall:"Hall",gallery:"Project gallery",study:"Career study",screening:"Screening room",bedroom:"Quiet room",kitchen:"Skills kitchen",passage:"Kitchen passage",office:"Office"};
 const HOUSE="/spatial-archive/house";
-export function roomImage(room:HouseRoom){return `${HOUSE}/${room==="entrance"?"entrance-refined":room==="gallery"?"gallery":room}.webp`;}
+export function roomImage(room:HouseRoom){return `${HOUSE}/${room==="entrance"?"entrance-refined":room==="study"?"study-curated":room==="screening"?"screening-lived-in":room==="gallery"?"gallery":room}.webp`;}
 const decodedRooms=new Set<HouseRoom>();
 let pendingImage:{room:HouseRoom;promise:Promise<boolean>}|null=null;
 export function prefetchRoomImage(room:HouseRoom):Promise<boolean>{
@@ -68,32 +69,31 @@ const mobile=()=>typeof window!=="undefined"&&innerWidth<=760;
 const box=(r:Rect):CSSProperties=>({left:r.x,top:r.y,width:r.w,height:r.h});
 type Experience={company?:string;position?:string;startDate?:string;endDate?:string};
 type StudyProps={data:PortfolioContent;profileState:HouseProfileState;entries:ArchiveEntry[];onProfile:(sheet:ProfileSheet,el:HTMLElement)=>void;onOpen:(entry:ArchiveEntry,el:HTMLButtonElement)=>void};
-function StudyWall({data,profileState,entries,onProfile,onOpen,rect}:{rect:Rect}&StudyProps){
- const experience=((data.about as typeof data.about&{experience?:Experience[]})?.experience||[])[0];
- const edu=data.about?.education?.[0];
- const groups=["frontend","mobile","backend","frameworks","tools"];const skillNames=groups.flatMap(k=>{const group=data.skills?.[k];return Array.isArray(group)?(group as (string|{name?:string})[]).map(s=>typeof s==="string"?s:s?.name).filter((s):s is string=>Boolean(s)).slice(0,2):[]});
- const skills=Array.from(new Set(skillNames)).slice(0,8);
+function StudyWall({data,profileState,entries,onProfile,onOpen,onResume}:{onResume:()=>void}&StudyProps){
+ const experience=((data.about as typeof data.about&{experience?:Experience[]})?.experience||[])[0],edu=data.about?.education?.[0];
  const professional=entries.find(e=>e.key==="bebridg")||entries.find(e=>e.category==="work");
- return <div className={styles.studyWall} style={box(rect)} aria-label="Career and achievements, published portfolio records">
-  <button className={styles.folioFrame} onClick={e=>onProfile("experience",e.currentTarget)}><span>01 / Professional experience</span><strong>{profileState==="ready"?(experience?.position||data.role||"Engineering work"):"Professional experience"}</strong><small>{profileState==="ready"?(experience?.company||"Published work history"):"Read profile"}</small><i>View experience</i></button>
-  <button className={styles.folioFrame} onClick={e=>onProfile("about",e.currentTarget)}><span>02 / Education</span><strong>{profileState==="ready"?(edu?.degree||"Education"):"Education"}</strong><small>{profileState==="ready"?(edu?.institution||"Published background"):"Read profile"}</small><i>{profileState==="ready"&&edu?.year?edu.year:"View background"}</i></button>
-  <button className={styles.folioFrame} onClick={e=>onProfile("experience",e.currentTarget)}><span>03 / Technical practice</span><strong>Skills &amp; tools</strong><small>{profileState==="ready"&&skills.length?skills.join(" · "):"Published technical profile"}</small><i>Explore skills</i></button>
-  {professional&&<button className={styles.folioFrame} onClick={e=>onOpen(professional,e.currentTarget)}><span>04 / Selected work</span>{professional.cover&&<img className={styles.folioArt} src={professional.cover} alt="" data-orbit-image decoding="async"/>}<strong>{professional.title}</strong><small>{professional.kind}</small><i>Read case study</i></button>}
- </div>;
+ const studio=entries.find(e=>e.title.toLowerCase().includes("anithix studio"))||entries.find(e=>e.category==="products");
+ return <div className={styles.curatedWall} aria-label="Framed portfolio work and engineering records">
+  {professional&&<button className={styles.curatedPrint+" "+styles.photoFrame} style={box({x:304,y:248,w:244,h:161})} aria-label={"Open "+professional.title+" case study"} onClick={e=>onOpen(professional,e.currentTarget)}>{professional.cover&&<img src={professional.cover} alt="" data-orbit-image decoding="async"/>}<span>{professional.title} / Selected work</span></button>}
+  <button className={styles.curatedPrint+" "+styles.typePrint} style={box({x:672,y:193,w:135,h:292})} aria-label="Read professional experience in the portfolio notebook" onClick={onResume}><small>01 / PRACTICE</small><i className={styles.structuralMark}><b/><b/><b/></i><strong>Engineering<br/>practice.</strong><small>{profileState==="ready"?(experience?.position||"Software engineer"):"Professional experience"}</small>{profileState==="ready"&&experience?.company&&<small>{experience.company}</small>}<span>Read the notebook ↗</span></button>
+  {studio&&<button className={styles.curatedPrint+" "+styles.photoFrame} style={box({x:907,y:232,w:174,h:136})} aria-label={"Open "+studio.title+" case study"} onClick={e=>onOpen(studio,e.currentTarget)}>{studio.cover&&<img src={studio.cover} alt="" data-orbit-image decoding="async"/>}<span>{studio.title} / Product work</span></button>}
+  <button className={styles.curatedPrint+" "+styles.typePrint} style={box({x:1178,y:228,w:122,h:201})} aria-label={"Read education: "+(profileState==="ready"?edu?.degree||"Education":"Education")} onClick={()=>onResume()}><small>02 / ROOTS</small><i className={styles.mechanicalMark} aria-hidden="true"><b/><b/><b/></i><strong>Engineering<br/>roots.</strong><small>{profileState==="ready"&&edu?.degree&&/mechanical/i.test(edu.degree)?"B.Tech · Mechanical engineering":"Education record"}</small><span>Read record ↗</span></button>
+ </div>
 }
 function RoomScreen({entries,rect,controlHost}:{entries:ArchiveEntry[];rect:Rect;controlHost:HTMLDivElement|null}){
  const eligible=useMemo(()=>entries.filter(e=>Boolean(screeningSource(e))).sort((a,b)=>Number(Boolean(screeningSource(b)?.recorded))-Number(Boolean(screeningSource(a)?.recorded))),[entries]);
- const [key,setKey]=useState(""),[notice,setNotice]=useState("");
+ const [key,setKey]=useState(""),[notice,setNotice]=useState(""),[remote,setRemote]=useState(false);
  const entry=eligible.find(e=>e.key===key)||eligible.find(e=>e.title.toLowerCase()==="anithix")||eligible[0];
  const empty=useMemo<ArchiveEntry>(()=>({key:"screen",title:"Screen",description:"",kind:"",category:"lab",status:"",accent:"#c7af85"}),[]);
  const clip=entry?screeningSource(entry):undefined;const preview=useEditorialPreview(entry||empty,Boolean(clip),clip?.source);
- const toggle=()=>{if(!entry)return;if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setNotice("Motion previews are disabled by your reduced-motion preference.");return}setNotice("");preview.active?preview.stop():preview.start(true)};
+ const toggle=()=>{if(!entry)return;if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setNotice("Motion previews are disabled by your reduced-motion preference.");return}setNotice("");if(preview.active)preview.stop();else{setRemote(true);preview.start(true)}};
  return <>
   <button style={box(rect)} className={styles.roomScreen} data-house-room-tv data-playing={preview.playing} aria-pressed={preview.active} aria-label={preview.active?"Turn screening room TV off":"Turn screening room TV on"} disabled={!entry} onClick={toggle}>
    <span className={styles.screenStandby}><span aria-hidden="true">⏻</span><strong>{preview.active?"Preparing preview":"Project screening"}</strong><small>{entry?.title||"No preview available"}</small></span>
    <EditorialMotion preview={preview} className={styles.roomVideo}/><span className={styles.screenLed}/>
   </button>
-  {controlHost&&createPortal(<div className={styles.screenControls} data-camera-ui aria-label="Screening room controls"><label>Project screening<select value={entry?.key||""} onChange={e=>{preview.stop();setNotice("");setKey(e.target.value)}} aria-label="Choose project motion preview">{eligible.length?eligible.map(e=><option key={e.key} value={e.key}>{e.title} ({screeningSource(e)?.recorded?"recorded":"artwork"})</option>):<option value="">No previews</option>}</select></label><button onClick={toggle} disabled={!entry}>{preview.active?"Turn off":"Play preview"}</button><small>{notice||("Muted · "+(clip?.label||"No recording available"))}</small></div>,controlHost)}
+  <button type="button" className={styles.furniture+" "+styles.remoteHotspot} data-room-remote aria-pressed={remote} aria-label={remote?"Put TV remote down":"Pick up TV remote"} style={box({x:780,y:770,w:120,h:67})} onClick={()=>setRemote(v=>!v)}><span>{remote?"Put remote down":"Pick up remote"}</span></button>
+  {remote&&controlHost&&createPortal(<div className={styles.screenControls+" "+styles.physicalRemote} data-camera-ui aria-label="Screening room controls"><div className={styles.remoteHeader}><small>SCREENING / REMOTE</small><button type="button" onClick={()=>setRemote(false)} aria-label="Put remote back">×</button></div><label>Project screening<select value={entry?.key||""} onChange={e=>{preview.stop();setNotice("");setKey(e.target.value)}} aria-label="Choose project motion preview">{eligible.length?eligible.map(e=><option key={e.key} value={e.key}>{e.title} ({screeningSource(e)?.recorded?"recorded":"artwork"})</option>):<option value="">No previews</option>}</select></label><button onClick={toggle} disabled={!entry}>{preview.active?"Turn off":"Play preview"}</button><small>{notice||("Muted · "+(clip?.label||"No recording available"))}</small></div>,controlHost)}
  </>;
 }
 function Wardrobe({rect,entries,onOpen,source,width,height,controlHost}:{rect:Rect;entries:ArchiveEntry[];onOpen:StudyProps["onOpen"];source:string;width:number;height:number;controlHost:HTMLDivElement|null}){
@@ -105,7 +105,7 @@ function Wardrobe({rect,entries,onOpen,source,width,height,controlHost}:{rect:Re
  </div>;
 }
 export function HouseRoomScene({room,transition,entries,data,profileState,onMove,onProfile,onOpen}:{room:InteriorRoom;transition:RoomTransition|null;onMove:(room:HouseRoom,door?:Door)=>void}&StudyProps){
- const cfg=geometry[room],source=roomImage(room),host=useRef<HTMLDivElement|null>(null),[controlHost,setControlHost]=useState<HTMLDivElement|null>(null),[scale,setScale]=useState(1),[seated,setSeated]=useState(false),[lamp,setLamp]=useState(true),[ac,setAc]=useState(false),[resumeOpen,setResumeOpen]=useState(false),[pcFocused,setPcFocused]=useState(false);
+ const cfg=geometry[room],source=roomImage(room),host=useRef<HTMLDivElement|null>(null),[controlHost,setControlHost]=useState<HTMLDivElement|null>(null),[scale,setScale]=useState(1),[seated,setSeated]=useState(false),[lamp,setLamp]=useState(true),[ac,setAc]=useState(false),[resumeOpen,setResumeOpen]=useState(false),[pcFocused,setPcFocused]=useState(false),[interest,setInterest]=useState<Interest|null>(null);
  const active=transition?.from===room?transition:null;const registerHost=useCallback((el:HTMLDivElement|null)=>{host.current=el;setControlHost(el)},[]);
  const door=active?.door||cfg.doors.find(d=>d.room===active?.to);
  useEffect(()=>{if(active?.step==="preparing"){setSeated(false);setPcFocused(false)}},[active?.step]);
@@ -123,27 +123,28 @@ export function HouseRoomScene({room,transition,entries,data,profileState,onMove
     {room==="hall"&&<button type="button" className={styles.furniture+" "+styles.airConditioner} data-furniture-ac aria-pressed={ac} aria-label={ac?"Switch air conditioner off":"Switch air conditioner on"} style={box({x:758,y:259,w:174,h:55})} onClick={()=>setAc(v=>!v)}><i data-power={ac}/><span>AC · {ac?"On":"Off"}</span></button>}
     {(room==="bedroom"||room==="passage")&&<><div className={styles.lampShade} data-lit={lamp} style={box(room==="bedroom"?{x:365,y:375,w:318,h:336}:{x:851,y:402,w:200,h:211})}/><button type="button" className={styles.furniture} data-furniture-lamp aria-pressed={lamp} aria-label={lamp?"Switch lamp off":"Switch lamp on"} style={box(room==="bedroom"?{x:499,y:458,w:126,h:180}:{x:915,y:478,w:61,h:92})} onClick={()=>setLamp(v=>!v)}><span>Lamp · {lamp?"On":"Off"}</span></button></>}
     {room==="study"&&<button type="button" className={styles.furniture} aria-label="Open resume notebook" style={box({x:735,y:714,w:173,h:43})} onClick={()=>setResumeOpen(true)}><span>Résumé notebook</span></button>}
-    {room==="bedroom"&&<HiddenPhone data={data} profileState={profileState} onProfile={onProfile}/>}
+    {room==="bedroom"&&<><HiddenPhone data={data} profileState={profileState} onProfile={onProfile}/>{([{id:"travel",x:62,y:192,w:186,h:196},{id:"music",x:270,y:190,w:172,h:204},{id:"engineering",x:466,y:192,w:170,h:195}] as (Rect&{id:Interest})[]).map(f=><button key={f.id} type="button" className={styles.furniture+" "+styles.interestFrame} data-interest-frame={f.id} style={box(f)} aria-label={"Read personal notes about "+f.id} onClick={()=>setInterest(f.id)}><span>{f.id.charAt(0).toUpperCase()+f.id.slice(1)} · View note</span></button>)}</>}
     {room==="office"&&<button type="button" className={styles.furniture} aria-label="Read portfolio resume notebook" style={box({x:1360,y:621,w:130,h:42})} onClick={()=>setResumeOpen(true)}><span>Résumé notebook</span></button>}
     {room==="office"&&cfg.officeScreen&&<OfficePC data={data} profileState={profileState} entries={entries} rect={cfg.officeScreen} onProfile={onProfile} onOpen={onOpen} onResume={()=>setResumeOpen(true)} onPower={setPcFocused}/>}
-    {room==="study"&&cfg.wall&&<StudyWall rect={cfg.wall} data={data} profileState={profileState} entries={entries} onProfile={onProfile} onOpen={onOpen}/>}
-    {room==="screening"&&cfg.screen&&<RoomScreen entries={entries} rect={cfg.screen} controlHost={controlHost}/>}
+    {room==="study"&&<><StudyWall data={data} profileState={profileState} entries={entries} onProfile={onProfile} onOpen={onOpen} onResume={()=>setResumeOpen(true)}/><button type="button" className={styles.furniture} data-study-caliper aria-label="Read mechanical engineering education" style={box({x:598,y:718,w:112,h:63})} onClick={()=>setResumeOpen(true)}><span>Engineering roots</span></button><button type="button" className={styles.furniture} data-study-sketchbook aria-label="Read technical practice notebook" style={box({x:1036,y:733,w:220,h:59})} onClick={()=>setResumeOpen(true)}><span>Technical practice</span></button><div className={styles.studyClock} style={box({x:949,y:668,w:50,h:50})}><LocalClock/></div></>}
+    {room==="screening"&&cfg.screen&&<><RoomScreen entries={entries} rect={cfg.screen} controlHost={controlHost}/>{entries.find(e=>e.key==="pulse")&&<button type="button" className={styles.furniture} data-screening-controller aria-label="Explore Pulse desktop game activity project" style={box({x:927,y:770,w:118,h:59})} onClick={e=>onOpen(entries.find(e=>e.key==="pulse")!,e.currentTarget)}><span>Pulse / Gaming</span></button>}</>}
     {room==="kitchen"&&cfg.kitchenBoard&&<KitchenWorkbench entries={entries} rect={cfg.kitchenBoard} controlHost={controlHost} onOpen={onOpen}/>}
     {room==="bedroom"&&cfg.wardrobe&&<Wardrobe rect={cfg.wardrobe} entries={entries} onOpen={onOpen} source={source} width={cfg.width} height={cfg.height} controlHost={controlHost}/>}
    </div>
   </div>
+  {interest&&<InterestJournal initial={interest} onClose={()=>setInterest(null)} onAbout={el=>onProfile("about",el)}/>}
   {resumeOpen&&<ResumeNotebook data={data} profileState={profileState} entries={entries} onClose={()=>setResumeOpen(false)}/>}
   <div className={styles.roomVignette}/>
   {(room==="hall"||room==="passage")&&<button type="button" className={styles.turnAround} data-camera-ui data-hall-turn aria-label={room==="hall"?"Turn around toward kitchen":"Turn around toward main hall"} disabled={Boolean(transition)} onClick={()=>onMove(room==="hall"?"passage":"hall")}>↻ <span>{room==="hall"?"Turn around · Kitchen":"Turn around · Main hall"}</span></button>}
   {seated&&<button type="button" className={styles.standControl} data-camera-ui onClick={()=>setSeated(false)}>Stand up ↑</button>}
-  <div className={styles.mobileDoorList} data-camera-ui>{cfg.doors.map(d=><button key={d.room} disabled={Boolean(transition)} onClick={()=>onMove(d.room,d)}>{roomNames[d.room]} ↗</button>)}{room==="study"&&<button onClick={e=>onProfile("experience",e.currentTarget)}>Experience & skills ↗</button>}</div>
+  <div className={styles.mobileDoorList} data-camera-ui>{cfg.doors.map(d=><button key={d.room} disabled={Boolean(transition)} onClick={()=>onMove(d.room,d)}>{roomNames[d.room]} ↗</button>)}{room==="study"&&<button onClick={()=>setResumeOpen(true)}>Experience & skills ↗</button>}{room==="bedroom"&&<button onClick={()=>setInterest("travel")}>Personal notes ↗</button>}</div>
  </div>;
 }
-export function HouseMap({room,disabled,onMove}:{room:HouseRoom;disabled:boolean;onMove:(room:HouseRoom)=>void}){
+export function HouseMap({room,disabled,onMove,onCenter,footer=false}:{room:HouseRoom;disabled:boolean;onMove:(room:HouseRoom)=>void;onCenter?:()=>void;footer?:boolean}){
  const [open,setOpen]=useState(false);
  useEffect(()=>setOpen(false),[room]);
- return <div className={styles.mapWrap} data-camera-ui>
-  {open&&<nav className={styles.floorPlan} aria-label="House floor plan"><span>THE HOUSE / FLOOR PLAN</span><div className={styles.mapRooms}>{(["gallery","study","hall","screening","bedroom","passage","kitchen","office","entrance"] as HouseRoom[]).map(r=><button key={r} data-map-room={r} aria-current={room===r?"location":undefined} disabled={disabled} onClick={()=>{setOpen(false);onMove(r)}}><small>{r===room?"YOU ARE HERE":"VISIT"}</small>{roomNames[r]}</button>)}</div></nav>}
-  <button className={styles.mapToggle} aria-expanded={open} aria-label="House floor plan" onClick={()=>setOpen(v=>!v)}>⌘ <span>Rooms</span></button>
+ return <div className={styles.mapWrap+(footer?" "+styles.footerMap:"")} data-camera-ui onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();setOpen(false);e.currentTarget.querySelector<HTMLButtonElement>(`button[aria-expanded]`)?.focus()}}}>
+  {open&&<nav className={styles.floorPlan} aria-label="House floor plan"><span>THE HOUSE / FLOOR PLAN</span><div className={styles.mapRooms}>{(["gallery","study","hall","screening","bedroom","passage","kitchen","office","entrance"] as HouseRoom[]).map(r=><button key={r} data-map-room={r} aria-current={room===r?"location":undefined} disabled={disabled} onClick={()=>{setOpen(false);onMove(r)}}><small>{r===room?"YOU ARE HERE":"VISIT"}</small>{roomNames[r]}</button>)}</div>{onCenter&&<button className={styles.mapCenter} type="button" aria-label="Center camera view" onClick={()=>{setOpen(false);onCenter()}}>Center view</button>}</nav>}
+  <button className={styles.mapToggle} aria-expanded={open} aria-label="House floor plan" onClick={()=>setOpen(v=>!v)}>{footer?"Rooms":<>⌘ <span>Rooms</span></>}</button>
  </div>;
 }

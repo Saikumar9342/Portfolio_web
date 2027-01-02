@@ -147,3 +147,22 @@
  .house .stage[data-room=entrance] .lookControls>span{display:none}
  .house .stage[data-room=entrance] .entry-disclosure{max-width:235px;bottom:1.7%;right:12px}
 }
+.house .galleryIndexPlaque{position:absolute;left:38px;top:470px;width:173px;min-height:188px;padding:13px 9px!important;background:linear-gradient(125deg,#a0855b,#4c3923)!important;color:#f2dcaf!important;border:2px solid #c0a47a!important;box-shadow:3px 5px 9px #1d140dc9,inset 0 0 0 1px #6c4f30;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;z-index:3}
+.galleryIndexPlaque small{font:11px Consolas,monospace;letter-spacing:.08em}.galleryIndexPlaque strong{font:500 32px/1.03 Georgia,serif;margin:9px 0}.galleryIndexPlaque span{font:13px Arial,sans-serif;letter-spacing:.03em}
+/* Quiet immersion: no idle scene HUD. The footer offers unobtrusive textual exits. */
+.srOnly{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.sceneHint{position:absolute;bottom:3.4%;left:50%;transform:translateX(-50%);z-index:36;max-width:86%;width:max-content;text-align:center;color:#efdec3;text-shadow:0 2px 8px #000,0 1px 3px #000;font:11px/1.5 Georgia,serif;letter-spacing:.045em;pointer-events:none;animation:sceneHintFade 4.2s ease both}
+@keyframes sceneHintFade{0%,100%{opacity:0}12%,72%{opacity:.88}}
+.travel.travelPlain{gap:10px;white-space:nowrap;max-width:100%;font:11px Georgia,serif}
+.travel.travelPlain button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:28px;min-width:0;padding:3px 2px!important;font:12px Arial,sans-serif!important;color:#e4d4b8!important;text-decoration:none!important}
+.travel.travelPlain button:hover,.travel.travelPlain button:focus-visible{text-decoration:underline!important;text-underline-offset:4px}
+.travel.travelPlain button:disabled{opacity:.55}
+.travel.travelPlain output{font:10px Consolas,monospace;color:#b7a48b}
+.house .entry-action .enter-button{background:transparent!important;border:0!important;box-shadow:none!important}
+.house .entry-action .enter-icon{display:none}
+.arrivalDoor i{opacity:0}
+.arrivalDoor:hover i,.arrivalDoor:focus-visible i{opacity:.75}
+.house .galleryDoor span{opacity:0;transition:opacity .18s}
+.house .galleryDoor:hover span,.house .galleryDoor:focus-visible span{opacity:1}
+.house .galleryIndexPlaque{background:linear-gradient(125deg,#765b3e,#3f2e1d)!important;box-shadow:2px 3px 5px #24180b85}
+@media(max-width:760px){.travel.travelPlain{gap:6px;flex-wrap:wrap;justify-content:center}.travel.travelPlain button{font-size:10px!important;min-height:32px;padding:2px!important}.travel.travelPlain .roomLabel,.travel.travelPlain .galleryNavText,.travel.travelPlain .galleryIndexText{display:none}.travel.travelPlain output{font-size:9px}.sceneHint{font-size:11px;bottom:4%}}

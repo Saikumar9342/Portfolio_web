@@ -81,3 +81,6 @@
 .nightstand[data-drawer-open=false] .drawerFront:hover::before,.nightstand[data-drawer-open=false] .drawerFront:focus-visible::before{opacity:.8}
 @media(max-width:760px){.nightstand[data-drawer-open=false] .drawerFront::after{content:"";position:absolute;inset:-25px;cursor:pointer}.nightstand[data-drawer-open=false] .drawerFront::before{width:30px;height:30px;box-shadow:0 0 22px 8px #ffe5b175}}
 @media(prefers-reduced-motion:reduce){.nightstand[data-drawer-open=false] .drawerFront::before{animation:none;opacity:.7}}
+.pcKeyboard{position:absolute;left:925px;top:617px;width:262px;height:38px;background:transparent!important;border:1px solid transparent!important;cursor:pointer;color:#ecd8b2!important;z-index:2}
+.pcKeyboard span{font:10px Arial,sans-serif;padding:5px 8px;background:#242016eb;border:1px solid #c2a97b66;opacity:0;transition:opacity .15s;white-space:nowrap}
+.pcKeyboard:hover span,.pcKeyboard:focus-visible span{opacity:1}.pcKeyboard:hover,.pcKeyboard:focus-visible{border-color:#e6d0a86e!important}

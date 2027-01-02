@@ -82,3 +82,14 @@
 .served>button img{width:115px;height:74px}.served>button strong{font-size:21px}.served>button small{font-size:11px}
 @media(max-width:760px){.served[data-mobile=true]{left:6%;right:6%;top:auto;bottom:20%;width:auto;transform:none}}
 @media(prefers-reduced-motion:reduce){.crateInside{animation:none!important}}
+.recipeCardBook{position:absolute;left:865px;top:685px;width:160px;height:85px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px!important;border:1px solid #b29164!important;border-radius:1px;background:linear-gradient(120deg,#e6d2ad,#f3e3c5)!important;color:#654326!important;box-shadow:2px 3px #b69b74,4px 5px 7px #2d190d5e;transform:rotate(-5deg) skew(-10deg);cursor:pointer;z-index:2}
+.recipeCardBook small{font:7px Consolas,monospace;letter-spacing:.08em}.recipeCardBook strong{font:500 17px Georgia,serif}.recipeCardBook span{font:8px Arial,sans-serif}
+.recipeCardBook:hover,.recipeCardBook:focus-visible{box-shadow:2px 3px #b69b74,4px 5px 12px #35200e8c;filter:brightness(1.03)}
+.jarButton[data-recipe-match=true]{outline:2px solid #dbbc75!important;outline-offset:2px}
+.guideNote{color:#e8cda2!important;line-height:1.4}
+@media(max-width:760px){.recipeCardBook{display:none}.mobileActions{flex-wrap:wrap}}
+.knob span,.crate:not([data-mobile=true]) .crateLid span{opacity:0}
+.knob:hover span,.knob:focus-visible span,.crate:not([data-mobile=true]) .crateLid:hover span,.crate:not([data-mobile=true]) .crateLid:focus-visible span{opacity:1}
+.pot[data-heat=true]:not(:hover):not(:focus-visible):not([data-dragging=true]) .potHint{opacity:0}
+@media(max-width:760px){.recipeNote[data-mobile=true]{background:#e7d5b0;color:#503a25;border:1px solid #b39667;border-radius:2px;box-shadow:3px 4px 6px #2112066b;max-height:none;top:3%;padding:7px 10px}.recipeNote[data-mobile=true]>span,.recipeNote[data-mobile=true] small{color:#785638}.recipeNote[data-mobile=true] .reset{color:#7a5835!important}.mobileActions button{border:0!important;background:transparent!important;color:#62462b!important;text-decoration:underline;text-underline-offset:3px;padding:5px 4px!important}}
+.guideNote{color:#755031!important}

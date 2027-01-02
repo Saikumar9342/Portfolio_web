@@ -9,6 +9,8 @@ import type {ArchiveEntry} from "./spatial-archive-data";
 import {EditorialMotion,motionSource,screeningSource,stopEditorialPreview,useEditorialPreview} from "./editorial-motion";
 import styles from "./house-archive.module.css";
 import {PanoramaHall,isPanoramaHall,panoramaHeading,panoramaDoorHeading} from "./house-panorama";
+import {ProjectIndexBook} from "./house-objects";
+import {ResumeNotebook} from "./house-personal";
 
 type Props={entries:ArchiveEntry[];data:PortfolioContent;profileState:HouseProfileState;onProfile:(sheet:ProfileSheet,el:HTMLElement)=>void;projectsState:"loading"|"ready"|"unavailable";onOpen:(entry:ArchiveEntry,el:HTMLButtonElement)=>void;dock:HTMLElement|null};
 type Phase="arrival"|"walking"|"returning"|"entrance"|"approach"|"open"|"threshold"|"inside";
@@ -63,7 +65,8 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
  const [room,setRoom]=useState<HouseRoom>(()=>initialHouseRoom()),roomRef=useRef<HouseRoom>(room),[transition,setTransition]=useState<RoomTransition|null>(null),transitionRef=useRef(false),transitionToken=useRef(0),[roomError,setRoomError]=useState("");
  const [phase,setPhase]=useState<Phase>(()=>initialHouseRoom()!=="entrance"?"inside":"arrival"),phaseRef=useRef<Phase>(phase),stage=useRef<HTMLDivElement>(null),camera=useRef<HTMLDivElement>(null),overlay=useRef<HTMLDivElement>(null);
  const initialScale=useRef(1),timers=useRef<number[]>([]),raf=useRef(0),heading=useRef(0),target=useRef(0),pitch=useRef(0),targetPitch=useRef(0),activeRef=useRef(0),suppressed=useRef(0),moving=useRef(false);
- const [currentIndex,setCurrentIndex]=useState(0),[bell,setBell]=useState(false);
+ const [currentIndex,setCurrentIndex]=useState(0),[bell,setBell]=useState(false),[hallResume,setHallResume]=useState(false),[galleryIndex,setGalleryIndex]=useState(false),[hint,setHint]=useState(true);
+ useEffect(()=>{if(phase!=="arrival"&&phase!=="entrance"&&phase!=="inside"){setHint(false);return}setHint(true);const timer=window.setTimeout(()=>setHint(false),4200);return()=>clearTimeout(timer)},[phase,room]);
  useEffect(()=>{if(!bell)return;const timer=window.setTimeout(()=>setBell(false),1600);return()=>clearTimeout(timer)},[bell]);
  const [panoramaUnavailable,setPanoramaUnavailable]=useState(false),panoramaUnavailableRef=useRef(false);
  const panoramic=(r:HouseRoom)=>isPanoramaHall(r)&&!panoramaUnavailableRef.current;
@@ -76,7 +79,7 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
  const clearTimers=()=>{for(const id of timers.current)window.clearTimeout(id);timers.current=[]};
  const setScene=(next:Phase)=>{phaseRef.current=next;setPhase(next)};
  const settleRoom=(next:HouseRoom,record=true)=>{
-   clearTimers();stopEditorialPreview();transitionToken.current++;transitionRef.current=false;setTransition(null);setRoomError("");
+   clearTimers();stopEditorialPreview();transitionToken.current++;transitionRef.current=false;setTransition(null);setRoomError("");setHallResume(false);setGalleryIndex(false);
    const previous=roomRef.current;roomRef.current=next;setRoom(next);setScene(next==="entrance"?(previous!=="entrance"&&!reduced()?"returning":"arrival"):"inside");
    if(next==="entrance"&&phaseRef.current==="returning"){transitionRef.current=true;timers.current.push(window.setTimeout(()=>{transitionRef.current=false;setScene("arrival");layoutEntrance()},1600))}
    if(record)changeHouseUrl(next);
@@ -160,7 +163,7 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
       timers.current.push(window.setTimeout(finishEntrance,delay+2370));
     });
  };
- const reset=()=>moveRoom("entrance");
+
  // Resize, visibility and navigation use the live camera and entries; no frame runs when settled.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  useLayoutEffect(()=>{if(panoramic(room)&&room==="passage"&&heading.current===0&&target.current===0){heading.current=panoramaHeading(room);target.current=heading.current}paint();layoutEntrance()},[bays.length,phase,room,panoramaUnavailable]);
@@ -209,13 +212,12 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
   <div className={styles.stage} ref={stage} data-scene={room==="entrance"?phase:room} data-room={room} data-room-transition={transition?.step} data-transition-target={transition?.to} tabIndex={0} aria-label={roomNames[room]+". Drag horizontally and vertically or use arrow keys to look around. Home centers the view."} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onDragStart={e=>e.preventDefault()} onLostPointerCapture={e=>{if(e.target===e.currentTarget)up(e)}} onClickCapture={e=>{if(performance.now()<suppressed.current&&e.detail!==0){e.preventDefault();e.stopPropagation()}}} onKeyDown={key}>
    {room==="gallery"&&<>
     <div className={styles.floor} aria-hidden="true"/>
-    <div className={styles.camera} ref={camera} data-orbit-stage data-heading="0.00">{bays.map((bay,i)=>bay.entry?<ProjectBay key={bay.entry.key} entry={bay.entry} number={bay.number} total={entries.length} enabled={!transition} onOpen={open} allowPreview={allowed}/>:bay.exit?<section key="hall-door" className={styles.wall+" "+styles.exitWall} data-house-bay data-project="hall" data-opening={transition?.to==="hall"&&transition.step!=="preparing"} aria-label="Return to hall"><div className={styles.galleryDoorFrame}>{transition?.to==="hall"&&transition.step!=="preparing"&&<div className={styles.galleryDoorPortal}/>}<button type="button" className={styles.galleryDoor} data-house-gallery-exit tabIndex={-1} aria-label="Open door to hall" disabled={Boolean(transition)} onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage("hall")}} onClick={()=>moveRoom("hall")}><span>Hall ↗</span></button></div></section>:<ScreeningBay key="house-screen" entry={featured} allowAction={allowed} enabled={!transition&&Math.abs(i-currentIndex)<=1}/>)}</div>
+    <div className={styles.camera} ref={camera} data-orbit-stage data-heading="0.00">{bays.map((bay,i)=>bay.entry?<ProjectBay key={bay.entry.key} entry={bay.entry} number={bay.number} total={entries.length} enabled={!transition} onOpen={open} allowPreview={allowed}/>:bay.exit?<section key="hall-door" className={styles.wall+" "+styles.exitWall} data-house-bay data-project="hall" data-opening={transition?.to==="hall"&&transition.step!=="preparing"} aria-label="Return to hall"><div className={styles.galleryDoorFrame}>{transition?.to==="hall"&&transition.step!=="preparing"&&<div className={styles.galleryDoorPortal}/>}<button type="button" className={styles.galleryDoor} data-house-gallery-exit tabIndex={-1} aria-label="Open door to hall" disabled={Boolean(transition)} onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage("hall")}} onClick={()=>moveRoom("hall")}><span>Hall ↗</span></button></div><button type="button" className={styles.galleryIndexPlaque} data-gallery-index aria-label="Read the printed project index" onClick={()=>setGalleryIndex(true)}><small>THE GALLERY</small><strong>Project<br/>index.</strong><span>{entries.length} works ↗</span></button></section>:<ScreeningBay key="house-screen" entry={featured} allowAction={allowed} enabled={!transition&&Math.abs(i-currentIndex)<=1}/>)}</div>
 
    </>}
-   {(room==="hall"||room==="passage")&&!panoramaUnavailable&&<PanoramaHall room={room} transition={transition} onMove={moveRoom} onFallback={fallbackPanorama}/>}
+   {(room==="hall"||room==="passage")&&!panoramaUnavailable&&<PanoramaHall room={room} transition={transition} onMove={moveRoom} onFallback={fallbackPanorama} onResume={()=>setHallResume(true)}/>}
    {room!=="entrance"&&room!=="gallery"&&(!isPanoramaHall(room)||panoramaUnavailable)&&<HouseRoomScene key={room} room={room as InteriorRoom} transition={transition} entries={entries} data={data} profileState={profileState} onMove={moveRoom} onProfile={onProfile} onOpen={open}/>}
-   {room!=="entrance"&&<><HouseMap room={room} disabled={Boolean(transition)} onMove={moveRoom}/><button type="button" className={styles.roomBack} data-camera-ui aria-label={room==="hall"?"Return to entrance":(room==="kitchen"||room==="office")?"Return to kitchen passage":"Return to hall"} disabled={Boolean(transition)} onClick={()=>moveRoom(room==="hall"?"entrance":(room==="kitchen"||room==="office")?"passage":"hall")}>← <span>{room==="hall"?"Outside":(room==="kitchen"||room==="office")?"Passage":"Hall"}</span></button></>}
-   {!transition&&phase!=="approach"&&phase!=="open"&&phase!=="threshold"&&phase!=="walking"&&phase!=="returning"&&<div className={styles.lookControls} data-camera-ui><span>{room==="gallery"||panoramic(room)?"Drag to look 360° · Scroll to turn":"Drag to look around"}</span><button type="button" aria-label="Center camera view" title="Center view (Home)" onClick={()=>{centerLook();stage.current?.focus({preventScroll:true})}}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span>Center</span></button></div>}
+   {hint&&!transition&&<span className={styles.sceneHint} role="status">{room==="entrance"?(phase==="arrival"?"Follow the illuminated path":"Touch the door or ring the bell"):(room==="hall"||room==="passage"||room==="gallery")?"Drag to look around · Explore a door or object":"Look around · Touch an object to explore"}</span>}
    {roomError&&<div className={styles.roomError} role="alert">{roomError}</div>}
    {room==="entrance"&&<div ref={overlay} className={styles["entry-overlay"]} data-phase={phase} data-open={phase==="open"||phase==="threshold"?"true":undefined} data-finished={phase==="inside"?"true":undefined} aria-hidden={phase==="inside"}>
     {(phase==="arrival"||phase==="walking"||phase==="returning")&&<div className={styles.arrivalWorld} data-arrival-world aria-hidden={phase!=="arrival"}><div className={styles.arrivalPhoto}/><div className={styles.arrivalPlaque}><small>HOUSE OF WORK</small><h1>Sai Kumar</h1><span>Software &amp; product engineer</span></div><button type="button" className={styles.arrivalDoor} aria-label="Walk up the garden path to the front door" onClick={walkToDoor} onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage("entrance")}} onFocus={()=>void prefetchRoomImage("entrance")} tabIndex={phase==="arrival"?0:-1}><i/><span>Walk to the door</span></button></div>}
@@ -226,10 +228,19 @@ export function HouseArchive({entries,projectsState,onOpen,dock,data,profileStat
     <div className={styles["entry-vignette"]}/>
 
 
-    <div className={styles["entry-action"]} data-camera-ui><button type="button" className={styles["enter-button"]} data-house-enter onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage(phase==="arrival"?"entrance":"hall")}} disabled={phase!=="entrance"&&phase!=="arrival"} tabIndex={phase==="entrance"||phase==="arrival"?0:-1} onClick={phase==="arrival"?walkToDoor:begin}><span className={styles["enter-icon"]} aria-hidden="true">↗</span><span>{phase==="arrival"?"Walk to the door":phase==="entrance"?"Open the door":introText[phase]}</span></button><button type="button" className={styles["skip-entry"]} data-house-skip tabIndex={phase==="inside"?-1:0} onClick={finishEntrance}>Skip entrance</button></div>
-    <div className={styles["entry-disclosure"]}>Original architectural concept / Interactive portfolio</div>
+    {!dock&&<div className={styles["entry-action"]} data-camera-ui><button type="button" className={styles["enter-button"]} data-house-enter onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage(phase==="arrival"?"entrance":"hall")}} disabled={phase!=="entrance"&&phase!=="arrival"} tabIndex={phase==="entrance"||phase==="arrival"?0:-1} onClick={phase==="arrival"?walkToDoor:begin}><span className={styles["enter-icon"]} aria-hidden="true">↗</span><span>{phase==="arrival"?"Walk to the door":phase==="entrance"?"Open the door":introText[phase]}</span></button><button type="button" className={styles["skip-entry"]} data-house-skip tabIndex={phase==="inside"?-1:0} onClick={finishEntrance}>Skip entrance</button></div>}
+    <div className={styles["entry-disclosure"]+" "+styles.srOnly}>Original architectural concept / Interactive portfolio</div>
    </div>}
   </div>
-  {dock&&createPortal(<div className={styles.travel} aria-label="House navigation">{room==="gallery"?<><button type="button" aria-label="Previous work" onClick={()=>nudge(-1)}>←</button><output aria-live="polite">{current?.entry?pad(current.number)+" / "+pad(entries.length):current?.exit?"Hall":"Screen"}</output><span className={styles["dock-title"]}>{current?.entry?.title||(current?.exit?"Return to hall":"Project screening")}</span><button type="button" aria-label="Next work" onClick={()=>nudge(1)}>→</button></>:<output aria-live="polite">{transition?`Walking to ${roomNames[transition.to]}`:roomNames[room]}</output>}{room!=="entrance"&&<button className={styles.origin} type="button" data-orbit-origin aria-label="Return to entrance" onClick={reset} disabled={Boolean(transition)}>Entrance</button>}</div>,dock)}
+  {hallResume&&<ResumeNotebook data={data} profileState={profileState} entries={entries} onClose={()=>setHallResume(false)}/> }
+  {galleryIndex&&<ProjectIndexBook entries={entries} onClose={()=>setGalleryIndex(false)} onOpen={open}/> }
+  {dock&&createPortal(<div className={styles.travel+" "+styles.travelPlain} aria-label="House navigation">
+    {room==="entrance"?<><button type="button" data-house-enter disabled={phase!=="arrival"&&phase!=="entrance"} onClick={phase==="arrival"?walkToDoor:begin}>{phase==="arrival"?"Walk to the door":phase==="entrance"?"Open the door":introText[phase]}</button><span aria-hidden="true">·</span><button type="button" data-house-skip onClick={finishEntrance}>Skip entrance</button></>:<>
+    {room==="gallery"&&<><button type="button" aria-label="Previous work" className={styles.galleryNavText} onClick={()=>nudge(-1)}>←</button><output aria-live="polite">{current?.entry?pad(current.number)+" / "+pad(entries.length):current?.exit?"Hall":"Screen"}</output><button type="button" aria-label="Next work" className={styles.galleryNavText} onClick={()=>nudge(1)}>→</button></>}
+    {room!=="gallery"&&<output className={styles.roomLabel} aria-live="polite">{transition?"Walking to "+roomNames[transition.to]:roomNames[room]}</output>}
+    <button type="button" aria-label={room==="hall"?"Return to entrance":(room==="kitchen"||room==="office")?"Return to kitchen passage":"Return to hall"} disabled={Boolean(transition)} onClick={()=>moveRoom(room==="hall"?"entrance":(room==="kitchen"||room==="office")?"passage":"hall")}>{room==="hall"?"Outside":(room==="kitchen"||room==="office")?"Hall":"Hall"}</button>
+    <HouseMap room={room} disabled={Boolean(transition)} onMove={moveRoom} onCenter={centerLook} footer/>
+    {room==="gallery"&&<button type="button" className={styles.galleryIndexText} onClick={()=>setGalleryIndex(true)}>Index</button>}</>}
+  </div>,dock)}
  </section>;
 }
