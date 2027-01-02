@@ -50,4 +50,29 @@
 @media(prefers-reduced-motion:reduce){.house *{transition:none!important;animation:none!important}.house .entry-overlay[data-finished=true]{display:none}}
 /* Keep identity readable over the skylight and extend the photographed floor on phones. */
 .house .stage::after{content:"";position:absolute;inset:0 0 auto;height:105px;background:linear-gradient(180deg,#08090789,transparent);pointer-events:none;z-index:2}
-@media(max-width:760px){.house .floor{top:69%}.house .stage::before{content:"";position:absolute;inset:0 0 auto;height:23%;background:linear-gradient(180deg,#070807a0,#11100c40),url("/spatial-archive/house/ceiling.webp") center/cover;z-index:-2;pointer-events:none}}
+@media(max-width:760px){.house .floor{top:69%}.house .stage::before{content:"";position:absolute;inset:0 0 auto;height:23%;background:linear-gradient(180deg,#070807a0,#11100c40),url("/spatial-archive/house/ceiling.webp") center/cover;z-index:-2;pointer-events:none}}/* Physical house identity, not a floating overlay. */
+.house .housePlaque{position:absolute;left:415px;top:350px;width:202px;height:101px;background:linear-gradient(125deg,#493b29,#2d281e 50%,#463925);border:1px solid #866746;box-shadow:3px 6px 9px #261a11a8,inset 0 0 0 1px #e2c99b45;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#e2c596;text-shadow:0 1px 2px #000b}
+.housePlaque i{position:absolute;left:7px;top:7px;width:3px;height:3px;border-radius:50%;background:#c1a77b;box-shadow:185px 0 #c1a77b,0 83px #c1a77b,185px 83px #c1a77b}
+.house .housePlaque h1{font-size:25px;line-height:1;font-weight:500;letter-spacing:-.035em;margin:0 0 9px!important;color:#e8d2af}
+.housePlaque span{font:6.7px Consolas,monospace;letter-spacing:.095em}
+.house .stage[data-room=gallery]{cursor:grab}
+.house .stage:not([data-room=gallery]){cursor:default;touch-action:manipulation}
+.house .roomBack{position:absolute;left:3.1%;bottom:3%;z-index:35;background:#12140fda!important;color:#e7d5b8!important;border:1px solid #b89d746e!important;border-radius:50px;padding:10px 15px!important;font-size:12px!important;display:flex;align-items:center;gap:7px;box-shadow:0 3px 15px #0006}
+.house .exitWall{background:linear-gradient(90deg,#2e261c20,#2e261c88),url("/spatial-archive/house/plaster.webp") center/100% 100% no-repeat}
+.house .galleryDoorFrame{position:absolute;width:550px;height:890px;left:50%;top:110px;transform:translateX(-50%);perspective:1200px;background:#0a0b08;border:18px solid #33281c;box-shadow:0 8px 10px #1c170f99;overflow:hidden}
+.house .galleryDoorPortal{position:absolute;inset:0;background:#392c1e url("/spatial-archive/house/hall.webp") center/cover no-repeat}
+.house .galleryDoor{position:absolute;inset:0;width:100%;height:100%;background:url("/spatial-archive/house/entrance.webp") -928px -300px/2400px 1349px no-repeat!important;transform-origin:left center;transition:transform .8s cubic-bezier(.28,.68,.24,1);color:#e2cba6!important;box-shadow:0 2px 7px #0008}
+.house .galleryDoor span{padding:14px 22px;background:#232019e8;border:1px solid #d2b78a84;font-size:26px;letter-spacing:.03em}
+.house .exitWall[data-opening=true] .galleryDoor{transform:rotateY(79deg)}
+.house .exitWall[data-opening=true] .galleryDoor span{opacity:0}
+.house .stage[data-room=gallery][data-room-transition=walking] .camera{transform:scale(1.55);opacity:.8;transition:transform .9s cubic-bezier(.35,.03,.35,1),opacity .9s ease}
+@media(max-width:760px){.house .roomBack{left:5%}.house .housePlaque{left:690px;top:140px;width:290px;height:54px;background:#382b1f}.house .housePlaque i{display:none}.house .housePlaque h1{font-size:17px;margin:0 0 5px!important}.house .housePlaque span{font-size:6.5px}}
+.house .roomError{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);padding:10px 15px;z-index:45;border:1px solid #bb8e6a;background:#241b13fa;color:#e4c6a4;font-size:12px;max-width:85%;text-align:center}
+.house .portal::before{display:none}
+.house .exitWall{background:linear-gradient(90deg,#3e352a55,#3d352b22,#433b3155),url("/spatial-archive/house/plaster.webp") center/100% 100% no-repeat}
+.house .exitWall::before,.house .exitWall::after{content:"";position:absolute;left:0;right:0;background:url("/spatial-archive/house/gallery.webp") center top/118% 1155px no-repeat;pointer-events:none}
+.house .exitWall::before{top:0;height:190px}.house .exitWall::after{bottom:0;height:155px;background-position:center bottom}
+.house .galleryDoorFrame{top:98px;height:902px;z-index:2}
+.house .galleryDoor{background:url("/spatial-archive/house/entrance.webp") -945px -340px/2440px 1555px no-repeat!important}
+.house .stage[data-room=gallery][data-room-transition=walking][data-transition-target=hall] .camera{transform:scale(2.15);opacity:1;transform-origin:50% 49%}
+.housePlaque span{font-size:8px;letter-spacing:.035em}
