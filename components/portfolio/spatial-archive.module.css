@@ -64,3 +64,7 @@
  .listMode .viewport{padding:22px 17px 30px}.listMode .world{gap:27px}.listMode .identity{padding:10px 0 25px}.listMode .identity h1{font-size:clamp(72px,19vw,124px);line-height:.79}.listMode .identity h2{font-size:25px}.listMode .identity p{font-size:14px;line-height:1.5}.identityFoot{font-size:10px}.listMode .picture,.listMode .object:nth-of-type(3n+1) .picture{aspect-ratio:1.4}.captionTitle strong{font-size:26px}.captionTitle small{font-size:12px}.status{font-size:9px}.openArrow{width:40px;height:40px}.caseTitle{margin:22px 0 18px}.caseTitle h2{font-size:clamp(43px,12vw,90px)}.caseArt{height:43vh;min-height:225px}.caseBody{gap:13px}.casePager{gap:7px}.casePager button{padding:10px;min-height:66px}.casePager strong{font-size:13px}.casePager small{font-size:9px}.casePager>span{font-size:9px}.dialogTop{padding-top:12px}.toolbar{min-height:54px}.viewToggle button{min-height:34px}}
 @media(max-width:355px){.headerNav{flex:1;justify-content:space-between}.headerNav button{min-height:34px}.contactButton{padding:5px 9px!important}}
 @media(prefers-reduced-motion:reduce){.picture>img,.objectButton:hover .picture>img{transform:none!important}.casePager button{transform:none!important}}
+/* Managed data arrives independently; only the approved editorial selection renders first. */
+.dataNotice{font:11px/1.45 Arial,Helvetica,sans-serif!important;color:#54654b!important;padding-top:6px}
+.mobileDataNotice{display:none}
+.listMode .mobileDataNotice{display:block;font:12px/1.5 Arial,Helvetica,sans-serif;color:#425b3d;grid-column:1/-1;margin:-15px 0 0}

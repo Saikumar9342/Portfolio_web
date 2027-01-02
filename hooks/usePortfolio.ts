@@ -141,7 +141,7 @@ const getInitialData = (isMainSite: boolean): PortfolioContent => {
     };
 };
 
-export function usePortfolio(userId?: string) {
+export function usePortfolio(userId?: string, strictPublished = false) {
     // Robust check for main site vs specific user
     const isMainSitePath = userId === undefined || userId === null || userId === "" || userId === "index";
 
@@ -160,6 +160,8 @@ export function usePortfolio(userId?: string) {
 
     const [contentLoaded, setContentLoaded] = useState(false);
     const [projectsLoaded, setProjectsLoaded] = useState(false);
+    const [contentFailed, setContentFailed] = useState(false);
+    const [projectsFailed, setProjectsFailed] = useState(false);
     const [resolvedUid, setResolvedUid] = useState<string | undefined>(undefined);
     const [isNotFound, setIsNotFound] = useState(false);
 
@@ -185,6 +187,8 @@ export function usePortfolio(userId?: string) {
         setIsResolving(true);
         setContentLoaded(false);
         setProjectsLoaded(false);
+        setContentFailed(false);
+        setProjectsFailed(false);
         setIsNotFound(false);
         setData(baseData); // Immediately show baseData (empty state for guests) while loading
 
@@ -236,6 +240,8 @@ export function usePortfolio(userId?: string) {
         // Initialize loaded states when starting listeners for a new context
         setContentLoaded(false);
         setProjectsLoaded(false);
+        setContentFailed(false);
+        setProjectsFailed(false);
 
         /**
          * Deeply merges source onto target.
@@ -375,7 +381,7 @@ export function usePortfolio(userId?: string) {
             setData(prev => ({
                 ...prev,
                 ...newContentConfigs,
-                projects: mergedProjects.length > 0 ? mergedProjects : baseData.projects,
+                projects: mergedProjects.length > 0 ? mergedProjects : strictPublished ? [] : baseData.projects,
                 layoutOrder: rawSettings?.layoutOrder || baseData.layoutOrder,
                 theme: rawSettings?.theme || baseData.theme,
                 showHeroImage: rawSettings?.showHeroImage ?? true,
@@ -412,17 +418,19 @@ export function usePortfolio(userId?: string) {
             });
             Object.keys(rawDefaultContent).forEach((key) => delete rawDefaultContent[key]);
             Object.assign(rawDefaultContent, nextDefaultContent);
+            setContentFailed(false);
             setContentLoaded(true);
             syncAllSubsystems();
-        }, (err: any) => { console.error("Def Content Err:", err); setContentLoaded(true); }));
+        }, (err: any) => { console.error("Def Content Err:", err); setContentFailed(true); setContentLoaded(true); }));
 
         // 2. Default Projects
         unsubs.push(onSnapshot(defProjectsRef as any, (snap: QuerySnapshot) => {
             rawDefaultProjects.clear();
             snap.docs.forEach(d => rawDefaultProjects.set(d.id, mapProject(d)));
+            setProjectsFailed(false);
             setProjectsLoaded(true);
             syncAllSubsystems();
-        }, (err: any) => { console.error("Def Proj Err:", err); setProjectsLoaded(true); }));
+        }, (err: any) => { console.error("Def Proj Err:", err); setProjectsFailed(true); setProjectsLoaded(true); }));
 
         // 3. Localized Content (Optional)
         if (locContentRef) {
@@ -481,8 +489,8 @@ export function usePortfolio(userId?: string) {
 
 
         return () => unsubs.forEach(u => u());
-    }, [resolvedUid, isResolving, languageCode, isDefaultLanguage, baseData, fetchFromRoot]);
+    }, [resolvedUid, isResolving, languageCode, isDefaultLanguage, baseData, fetchFromRoot, strictPublished]);
 
     const isLoading = isResolving || (!isNotFound && (!contentLoaded || !projectsLoaded));
-    return { data, loading: isLoading, notFound: isNotFound, resolvedUid, isResolving, fetchFromRoot };
+    return { data, loading: isLoading, notFound: isNotFound, resolvedUid, isResolving, fetchFromRoot, contentLoaded, projectsLoaded, contentFailed, projectsFailed };
 }
