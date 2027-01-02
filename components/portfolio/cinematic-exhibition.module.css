@@ -30,3 +30,12 @@
 @keyframes chapter-pan{0%,100%{transform:scale(1.025) translate3d(0,0,0)}50%{transform:scale(1.13) translate3d(-1.4%,1.2%,0)}}
 @media(prefers-reduced-motion:reduce){.motionVideo{display:none!important}.art[data-motion-fallback=true]>img{animation:none!important}}
 .art:focus-visible{outline:2px solid #d6a478;outline-offset:-5px}
+/* 1920px visual audit: keep the photo's focus and type separate, and align each
+   actual chapter with the 64px navigation bar rather than showing a prior strip. */
+.exhibition section{scroll-margin-top:64px;min-height:calc(100svh - 64px)}
+.hero,.ending{min-height:calc(100svh - 64px)!important}
+.heroContent>h1{font-size:clamp(96px,12vw,190px);line-height:.78;letter-spacing:-.089em;margin:23px 0 18px!important}
+@media(min-width:761px){.blue .art{inset-inline-end:47%}.blue .sceneCopy{padding-left:clamp(14px,1.2vw,25px)}}
+:global(body:has(iframe#nl-badge-frame)) .film .art figcaption,:global(body:has(iframe#nl-badge-frame)) .work .art figcaption,:global(body:has(iframe#nl-badge-frame)) .pulse .art figcaption{right:198px}
+@media(max-width:760px){.exhibition section{scroll-margin-top:64px;min-height:calc(100svh - 64px)}.hero,.ending{min-height:calc(100svh - 64px)!important}.heroContent>h1{font-size:clamp(80px,21vw,127px);line-height:.81;margin:10px 0 12px!important}:global(body:has(iframe#nl-badge-frame)) .film .art figcaption,:global(body:has(iframe#nl-badge-frame)) .work .art figcaption,:global(body:has(iframe#nl-badge-frame)) .pulse .art figcaption{right:12px}}
+@media(max-width:370px){.exhibition section{scroll-margin-top:90px;min-height:calc(100svh - 90px)}.hero,.ending{min-height:calc(100svh - 90px)!important}}
