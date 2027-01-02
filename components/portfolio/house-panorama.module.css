@@ -32,3 +32,10 @@
 @media(prefers-reduced-motion:reduce){.airflow i{animation:none;opacity:.36}}
 .target[data-coffee-lifted=true]::before{content:"";position:absolute;inset:0;background:url("/spatial-archive/house/hall-panorama.webp") var(--coffee-bg-position) / var(--coffee-bg-size) no-repeat;clip-path:inset(0);border-radius:2px;pointer-events:none}
 .target[data-coffee-lifted=true]>i,.target[data-coffee-lifted=true]>span{opacity:0!important}
+/* Consistent physical targets: only the AC's real on-indicator remains a dot. */
+.target:not([data-prop=clock])>i{display:none!important}
+.target[data-prop=ac]>i[data-lit=true]{display:block!important;position:absolute;left:32%;top:48%;opacity:1}
+.target:not([data-prop=clock])>span{position:absolute;left:calc(50% + var(--cue-x,0px));top:calc(50% + var(--cue-y,0px));transform:translate(-50%,-50%);pointer-events:none;max-width:150px;white-space:normal;text-align:center;font:12px/1.25 Georgia,serif;background:#2b1d13e8!important;color:#f4dfc0!important;border:1px solid #a8895e75;padding:4px 7px;box-shadow:none;text-shadow:none}
+.target:not([data-prop=clock]):hover>span,.target:not([data-prop=clock]):focus-visible>span{background:#2b1d13e8!important;color:#f4dfc0!important}
+.target[data-prop=ac][aria-pressed=true]>span{top:calc(100% + var(--cue-y,0px));transform:translate(-50%,-100%)}
+@media(hover:none){.target:not([data-prop=clock]):hover>span{opacity:0}.target:not([data-prop=clock]):focus-visible>span{opacity:1}}

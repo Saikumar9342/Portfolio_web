@@ -186,3 +186,9 @@
 .officeLightShade{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 63% 62%,#150e0780,#100a05ba 75%);opacity:0;transition:opacity .55s ease}
 .officeLightShade[data-lit=false]{opacity:.85}
 @media(prefers-reduced-motion:reduce){.officeLightShade{transition:none}}
+/* Room affordances are small ink labels, not bright pills. Actual door hinges remain unchanged. */
+.roomScene .roomLeaf span,.roomScene .wardrobeLeaf span{background:#2b1d13e8!important;color:#f4dfc0!important;border:1px solid #a8895e75;padding:5px 8px;font:13px/1.25 Georgia,serif;box-shadow:none}
+.roomScene .roomLeaf:hover span,.roomScene .roomLeaf:focus-visible span,.roomScene .wardrobeLeaf:hover span,.roomScene .wardrobeLeaf:focus-visible span{background:#2b1d13e8!important;color:#f4dfc0!important;transform:translate(-50%,-50%);text-shadow:none}
+.roomScene .door[data-opening=true] .roomLeaf span,.roomScene .roomLeaf:disabled span{opacity:0!important}
+.furniture span{background:#2b1d13e8;color:#f4dfc0;border-color:#a8895e75;padding:4px 7px;box-shadow:none}
+@media(hover:none){.roomScene .roomLeaf:hover span,.roomScene .wardrobeLeaf:hover span,.furniture:hover span{opacity:0!important}.roomScene .roomLeaf:focus-visible span,.roomScene .wardrobeLeaf:focus-visible span,.furniture:focus-visible span{opacity:1!important}}
