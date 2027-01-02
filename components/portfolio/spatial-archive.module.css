@@ -295,3 +295,13 @@
  .root .dialog[data-house-case=true] .caseArt{aspect-ratio:4/3;height:auto;min-height:0}
  .root .dialog[data-house-case=true] .casePager{position:sticky;bottom:8px;z-index:8}
 }
+/* The house profile is a real printed spread on the existing walnut reading desk. */
+.root .dialog[data-house-profile=true]{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#60412a url("/spatial-archive/house/reading-desk.webp") center/cover fixed no-repeat!important;box-shadow:none!important;overflow:auto;scrollbar-width:thin;scrollbar-color:#a1855f #39291a;color:#38291c}
+.root .dialog[data-house-profile=true]::backdrop{background:#1e150e}
+.root .dialog[data-house-profile=true] .dialogInner{width:min(78vw,1130px);max-width:none;margin:20px auto;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;color:#473522}
+.root .dialog[data-house-profile=true] .dialogTop{background:transparent!important;border:0!important;position:relative;padding:0 0 11px!important;min-height:0;color:#f0dfc4}
+.root .dialog[data-house-profile=true] .dialogTop>span{color:#eddec4!important;text-shadow:0 1px 5px #22160b}
+.root .dialog[data-house-profile=true] .back{background:#32261bd9!important;color:#f2dfbd!important;border:1px solid #c6aa7c80!important;border-radius:3px!important;font:13px Georgia,serif;padding:8px 13px!important}
+.root .dialog[data-house-profile=true] .sheet{background:#efe0bf;padding:30px;margin:0;color:#463420}
+@media(min-width:761px){.root .dialog[data-house-profile=true]{display:grid;place-items:center;overflow:hidden}.root .dialog[data-house-profile=true]:not([open]){display:none}.root .dialog[data-house-profile=true] .dialogInner{height:min(89dvh,780px);display:flex;flex-direction:column;min-height:0;margin:0}.root .dialog[data-house-profile=true] .dialogTop{flex:none}}
+@media(max-width:760px){.root .dialog[data-house-profile=true] .dialogInner{width:calc(100% - 24px);margin:12px auto}.root .dialog[data-house-profile=true] .dialogTop{position:sticky;top:0;z-index:10;background:#553821e8!important}}

@@ -15,3 +15,31 @@
 /* Long recipe title needs genuine printed breathing room below descenders. */
 .bookDesk[aria-label="Recipes for projects."] .bookFront h2{line-height:1.08!important;margin:12px 0 19px!important}
 .bookDesk[aria-label="Recipes for projects."] .bookFront p{margin:0!important;padding-top:2px}
+/* Personal scrapbook: high-resolution standalone prints and an intentional one-story spread. */
+.scrapDesk{display:grid;place-items:center;overflow:auto;scrollbar-width:thin;scrollbar-color:#a1855f #39291a}
+.scrapDesk:not([open]){display:none}
+.scrapWrap{width:min(75vw,1060px);margin:18px auto;display:flex;flex-direction:column;gap:12px}
+.scrapWrap>header{display:flex;align-items:center;justify-content:space-between;color:#f0ddbd;font:10px Consolas,monospace;letter-spacing:.1em}
+.scrapWrap>header button{border:1px solid #cfb78d80;background:#37271bda;color:#eed9b6;padding:9px 13px;border-radius:3px;font:13px Georgia,serif;cursor:pointer}
+.scrapSpread{display:grid;grid-template-columns:1.06fr .94fr;min-height:0;background:#efdfc0;border:1px solid #b99b6e;box-shadow:2px 2px #bba17b,5px 5px #cab394,8px 8px #ac916b,0 23px 48px #241308bb;animation:scrapTurn .38s ease both}
+.scrapLeft,.scrapRight{min-width:0;position:relative;padding:clamp(22px,3.25vw,45px);display:flex;flex-direction:column;justify-content:center}
+.scrapLeft{background:linear-gradient(90deg,#f2e5ca 0%,#eddec0 94%,#c8ae85 100%)}
+.scrapRight{background:linear-gradient(90deg,#d5bc94 0%,#f0e1c5 5%,#f4e8d0 100%);align-items:flex-start}
+.scrapLeft>span,.scrapNumber,.scrapCategory{font:10px/1.5 Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8c6944}
+.scrapLeft figure{position:relative;margin:20px 0 15px!important;padding:11px 11px 9px;background:#f9f0de;box-shadow:3px 5px 8px #80603960;transform:rotate(-1.6deg)}
+.scrapLeft figure::before{content:"";position:absolute;top:-9px;left:42%;width:64px;height:20px;background:#ccb080a0;transform:rotate(-4deg);box-shadow:0 2px 2px #75552d18}
+.scrapLeft img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+.scrapLeft figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#745435;font:10px/1.5 Georgia,serif;margin-top:7px}.scrapLeft figcaption span{font:9px Consolas,monospace}
+.scrapLeft>p{font:11px/1.5 Georgia,serif;color:#866644;margin:0!important}
+.scrapRight h2{font:500 clamp(36px,4vw,60px)/1.06 Georgia,serif;letter-spacing:-.045em;color:#44311f;margin:15px 0 0!important}
+.scrapRule{height:1px;width:66px;background:#a68355;margin:19px 0}
+.scrapRight>p{font:clamp(16px,1.4vw,19px)/1.62 Georgia,serif;color:#57422c;margin:0 0 22px!important}
+.scrapCategory{display:inline-block;border-top:1px solid #b99b72;padding-top:11px;margin-bottom:22px}.scrapRight .inkLink{font:14px Georgia,serif!important}
+.scrapSignature{font:italic 24px Georgia,serif;color:#9b7751;align-self:flex-end;margin-top:18px}
+.scrapPager{display:flex;align-items:center;justify-content:space-between;color:#f3dec1;font:10px Consolas,monospace;padding:5px 8px}
+.scrapPager button{background:transparent!important;border:0!important;color:#f3dec1!important;font:14px Georgia,serif;text-decoration:underline;text-underline-offset:3px;padding:7px 0;min-height:34px;cursor:pointer}
+.scrapPager button:disabled{visibility:hidden}
+@keyframes scrapTurn{from{opacity:.65;transform:perspective(1000px) rotateY(-2deg) translateX(4px)}to{opacity:1;transform:none}}
+@media(min-width:761px){.scrapSpread{max-height:76dvh}.scrapLeft,.scrapRight{overflow:auto;scrollbar-width:thin;scrollbar-color:#b59a71 #ead8b6}.scrapLeft img{max-height:50dvh;object-fit:cover}}
+@media(max-width:760px){.scrapWrap{width:calc(100% - 28px);margin:12px auto}.scrapSpread{display:block}.scrapLeft,.scrapRight{padding:23px}.scrapLeft figure{margin:16px 0!important}.scrapRight{border-top:1px solid #ba9a6e70;background:#f1e2c7}.scrapRight h2{font-size:36px}.scrapRight>p{font-size:16px}.scrapCategory{margin-bottom:10px}.scrapSignature{margin-top:10px}.scrapPager{position:sticky;bottom:0;background:#503724e8;z-index:2}}
+@media(prefers-reduced-motion:reduce){.scrapSpread{animation:none}}

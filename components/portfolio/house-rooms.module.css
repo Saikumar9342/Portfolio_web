@@ -178,3 +178,8 @@
 .roomScreen:not([data-playing=true]):hover .screenStandby,.roomScreen:not([data-playing=true]):focus-visible .screenStandby,.roomScreen[aria-pressed=true] .screenStandby{opacity:1}
 @media(max-width:760px){.footerMap .floorPlan{right:50%;transform:translateX(36%);width:min(315px,85vw)}}
 .footerMap .floorPlan .mapRooms button{border:1px solid #b49e7740!important;border-radius:2px!important}
+.airflow{position:absolute;pointer-events:none;z-index:2;overflow:hidden;opacity:.78;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%)}
+.airflow i{position:absolute;top:0;width:14%;height:100%;left:11%;background:linear-gradient(180deg,#d9edf35e,#bbd8e342 33%,#b3d7e218 70%,transparent);filter:blur(3px);border-radius:42% 42% 80% 80%;animation:coolAir 2.7s linear infinite}
+.airflow i:nth-child(2){left:32%;animation-delay:-.75s}.airflow i:nth-child(3){left:54%;animation-delay:-1.55s}.airflow i:nth-child(4){left:76%;animation-delay:-2.1s}
+@keyframes coolAir{0%{opacity:0;transform:translateY(-17%) scaleX(.7)}25%{opacity:.7}70%{opacity:.32}100%{opacity:0;transform:translateY(64%) scaleX(1.5)}}
+@media(prefers-reduced-motion:reduce){.airflow i{animation:none;opacity:.36}}

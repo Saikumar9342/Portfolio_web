@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- all illustrations use existing portfolio artwork or crops of the original architectural concept. */
-import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import type {ArchiveEntry} from "./spatial-archive-data";
 import styles from "./house-objects.module.css";
 import {useHouseSound} from "./house-sound";
@@ -16,14 +16,22 @@ export function ProjectIndexBook({entries,onClose,onOpen}:{entries:ArchiveEntry[
  return <HouseBook title="The project index." eyebrow="GALLERY / CATALOGUE" subtitle={entries.length+" published projects, from professional work to independent experiments."} onClose={onClose}><p className={styles.pageKicker}>SELECTED WORK / {entries.length}</p><div className={styles.indexList}>{entries.slice(page*6,(page+1)*6).map((entry,i)=><button type="button" key={entry.key} onClick={e=>{onClose();onOpen(entry,e.currentTarget)}} aria-label={"Open "+entry.title+" case study"}><small>{String(page*6+i+1).padStart(2,"0")}</small>{entry.cover&&<img src={entry.cover} alt="" data-orbit-image loading="eager" decoding="async"/>}<span><strong>{entry.title}</strong><small>{entry.kind}</small></span><i>↗</i></button>)}</div><div className={styles.bookPager}><button type="button" disabled={page===0} onClick={()=>{sound.effect("paper");setPage(v=>v-1)}}>← Previous page</button><span>{page+1} / {pages}</span><button type="button" disabled={page>=pages-1} onClick={()=>{sound.effect("paper");setPage(v=>v+1)}}>Turn page →</button></div></HouseBook>
 }
 export type Interest="travel"|"music"|"engineering";
-const INTERESTS:Record<Interest,{title:string;caption:string;crop:[number,number,number,number];body:string}>={
- travel:{title:"Travel.",caption:"Places and perspectives",crop:[84,215,142,150],body:"I enjoy travelling and discovering new places. This coastal scene represents that interest, rather than a photograph of a trip."},
- music:{title:"Music.",caption:"A little time away from the screen",crop:[290,212,130,160],body:"Music is one of my everyday interests. The record and headphones are an editorial illustration, not a personal collection."},
- engineering:{title:"Engineering.",caption:"Learning by making",crop:[489,216,125,150],body:"I enjoy exploring engineering and creating software products, from web and mobile interfaces to systems and experiments. The drawing is an illustrative study."}
+const INTERESTS:Record<Interest,{title:string;caption:string;image:string;body:string}>={
+ travel:{title:"A change of scenery.",caption:"Travel · coastal light",image:"/spatial-archive/house/journal-travel.webp",body:"I enjoy travelling and discovering new places. There is something refreshing about stepping away from a familiar routine and seeing things from another perspective."},
+ music:{title:"A little time away.",caption:"Music · analogue listening",image:"/spatial-archive/house/journal-music.webp",body:"Music is one of my everyday interests. It gives me a moment away from the screen, whether I am taking a break or getting back into the rhythm of making something."},
+ engineering:{title:"Learning by making.",caption:"Engineering · practical curiosity",image:"/spatial-archive/house/journal-engineering.webp",body:"I enjoy exploring engineering and creating software products. From mechanical ideas to web, mobile and systems, I like understanding how something works and turning ideas into things people can use."}
 };
 export function InterestJournal({initial,onClose,onAbout}:{initial:Interest;onClose:()=>void;onAbout:(el:HTMLElement)=>void}){
- const sound=useHouseSound(),[selected,setSelected]=useState<Interest>(initial),item=INTERESTS[selected],r=item.crop;
- return <HouseBook title="A few things I enjoy." eyebrow="QUIET ROOM / PERSONAL NOTES" subtitle="A small collection beyond software and product work." onClose={onClose}><div className={styles.interestTabs} aria-label="Browse personal interests">{(Object.keys(INTERESTS) as Interest[]).map(k=><button key={k} type="button" aria-pressed={selected===k} onClick={()=>{if(k!==selected)sound.effect("paper");setSelected(k)}}>{INTERESTS[k].title}</button>)}</div><div className={styles.photoPrint}><div className={styles.photoCrop} style={{"--crop-w":r[2],"--crop-h":r[3],"--crop-x":r[0],"--crop-y":r[1],"--photo-scale":1.8} as CSSProperties}/><span>{item.caption} · Illustrative artwork</span></div><h3>{item.title}</h3><p>{item.body}</p><button type="button" className={styles.inkLink} onClick={e=>{onClose();onAbout(e.currentTarget)}}>More about me ↗</button></HouseBook>
+ const sound=useHouseSound(),ref=useRef<HTMLDialogElement>(null),keys=Object.keys(INTERESTS) as Interest[],[page,setPage]=useState(keys.indexOf(initial)),selected=keys[page],item=INTERESTS[selected];
+ const close=()=>{sound.effect("paper");onClose()},turn=(next:number)=>{if(next<0||next>=keys.length)return;sound.effect("paper");setPage(next)};
+ useEffect(()=>{const el=ref.current;el?.showModal();return()=>{if(el?.open)el.close()}},[]);
+ return <dialog ref={ref} className={styles.bookDesk+" "+styles.scrapDesk} aria-label="Personal notes scrapbook" onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===ref.current)close()}}>
+  <div className={styles.scrapWrap}><header><span>QUIET ROOM / PERSONAL NOTES</span><button type="button" onClick={close}>Put book back ×</button></header>
+   <article key={selected} className={styles.scrapSpread}><section className={styles.scrapLeft}><span>FIELD NOTES / {String(page+1).padStart(2,"0")}</span><figure><img src={item.image} alt={item.caption+" — illustrative editorial artwork"} decoding="async" loading="eager"/><figcaption>{item.caption} <span>Illustrative artwork</span></figcaption></figure><p>Collected interests, not personal photographs.</p></section>
+   <section className={styles.scrapRight}><span className={styles.scrapNumber}>{String(page+1).padStart(2,"0")} / PERSONAL NOTES</span><h2>{item.title}</h2><div className={styles.scrapRule}/><p>{item.body}</p><span className={styles.scrapCategory}>{selected}</span><button type="button" className={styles.inkLink} onClick={e=>{sound.effect("paper");onClose();onAbout(e.currentTarget)}}>More about me ↗</button><span className={styles.scrapSignature}>Sai Kumar</span></section></article>
+   <nav className={styles.scrapPager} aria-label="Turn scrapbook pages"><button type="button" disabled={page===0} onClick={()=>turn(page-1)}>← Previous page</button><span>{page+1} / {keys.length}</span><button type="button" disabled={page===keys.length-1} onClick={()=>turn(page+1)}>Turn page →</button></nav>
+  </div>
+ </dialog>
 }
 export function RecipeBook({entries,onClose,onChoose}:{entries:ArchiveEntry[];onClose:()=>void;onChoose:(entry:ArchiveEntry)=>void}){
  const sound=useHouseSound(),recipes=entries.filter(e=>e.techStack?.length),[page,setPage]=useState(0),pages=Math.max(1,Math.ceil(recipes.length/5));

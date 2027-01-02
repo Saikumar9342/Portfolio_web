@@ -110,6 +110,7 @@ function Wardrobe({rect,entries,onOpen,source,width,height,controlHost}:{rect:Re
 export function HouseRoomScene({room,transition,entries,data,profileState,onMove,onProfile,onOpen}:{room:InteriorRoom;transition:RoomTransition|null;onMove:(room:HouseRoom,door?:Door)=>void}&StudyProps){
  const sound=useHouseSound();
  const cfg=geometry[room],source=roomImage(room),host=useRef<HTMLDivElement|null>(null),[controlHost,setControlHost]=useState<HTMLDivElement|null>(null),[scale,setScale]=useState(1),[seated,setSeated]=useState(false),[lamp,setLamp]=useState(true),[ac,setAc]=useState(false),[resumeOpen,setResumeOpen]=useState(false),[pcFocused,setPcFocused]=useState(false),[interest,setInterest]=useState<Interest|null>(null);
+ const setAcAudio=sound.ac;useEffect(()=>{setAcAudio(room==="hall"&&ac&&!transition);return()=>setAcAudio(false)},[room,ac,transition,setAcAudio]);
  const openResume=()=>{sound.effect("paper");setResumeOpen(true)};
  const active=transition?.from===room?transition:null;const registerHost=useCallback((el:HTMLDivElement|null)=>{host.current=el;setControlHost(el)},[]);
  const door=active?.door||cfg.doors.find(d=>d.room===active?.to);
@@ -125,6 +126,7 @@ export function HouseRoomScene({room,transition,entries,data,profileState,onMove
        <button className={styles.roomLeaf} type="button" aria-label={d.room==="hall"?"Open door to hall":"Open door to "+roomNames[d.room]} disabled={Boolean(transition)} onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage(d.room)}} onFocus={()=>void prefetchRoomImage(d.room)} onClick={()=>onMove(d.room,d)} style={{backgroundImage:`url("${source}")`,backgroundSize:`${cfg.width}px ${cfg.height}px`,backgroundPosition:`-${d.rect.x}px -${d.rect.y}px`}}><span>{d.label||roomNames[d.room]} <i>↗</i></span></button>
     </div>)}
     {(room==="hall"||room==="passage"||room==="study"||room==="screening")&&<button type="button" className={styles.furniture} data-furniture-seat aria-pressed={seated} aria-label={seated?"Stand up":"Sit down"} onClick={()=>setSeated(v=>!v)} style={box(room==="hall"?{x:706,y:526,w:300,h:165}:room==="passage"?{x:1217,y:575,w:218,h:242}:room==="study"?{x:580,y:817,w:446,h:124}:{x:20,y:851,w:1630,h:90})}><span>{seated?"Stand up":"Sit down"}</span></button>}
+    {room==="hall"&&ac&&<div className={styles.airflow} data-ac-airflow aria-hidden="true" style={box({x:768,y:305,w:155,h:126})}><i/><i/><i/><i/></div>}
     {room==="hall"&&<button type="button" className={styles.furniture+" "+styles.airConditioner} data-furniture-ac aria-pressed={ac} aria-label={ac?"Switch air conditioner off":"Switch air conditioner on"} style={box({x:758,y:259,w:174,h:55})} onClick={()=>{sound.effect("power");setAc(v=>!v)}}><i data-power={ac}/><span>AC · {ac?"On":"Off"}</span></button>}
     {(room==="bedroom"||room==="passage")&&<><div className={styles.lampShade} data-lit={lamp} style={box(room==="bedroom"?{x:365,y:375,w:318,h:336}:{x:851,y:402,w:200,h:211})}/><button type="button" className={styles.furniture} data-furniture-lamp aria-pressed={lamp} aria-label={lamp?"Switch lamp off":"Switch lamp on"} style={box(room==="bedroom"?{x:499,y:458,w:126,h:180}:{x:915,y:478,w:61,h:92})} onClick={()=>{sound.effect("power");setLamp(v=>!v)}}><span>Lamp · {lamp?"On":"Off"}</span></button></>}
     {room==="study"&&<button type="button" className={styles.furniture} aria-label="Open resume notebook" style={box({x:735,y:714,w:173,h:43})} onClick={openResume}><span>Résumé notebook</span></button>}
@@ -137,7 +139,7 @@ export function HouseRoomScene({room,transition,entries,data,profileState,onMove
     {room==="bedroom"&&cfg.wardrobe&&<Wardrobe rect={cfg.wardrobe} entries={entries} onOpen={onOpen} source={source} width={cfg.width} height={cfg.height} controlHost={controlHost}/>}
    </div>
   </div>
-  {interest&&<InterestJournal initial={interest} onClose={()=>setInterest(null)} onAbout={el=>onProfile("about",el)}/>}
+  {interest&&<InterestJournal initial={interest} onClose={()=>setInterest(null)} onAbout={el=>onProfile("about",document.querySelector<HTMLElement>(`[data-interest-frame="${interest}"]`)||el)}/>}
   {resumeOpen&&<ResumeNotebook data={data} profileState={profileState} entries={entries} onClose={()=>setResumeOpen(false)}/>}
   <div className={styles.roomVignette}/>
   {(room==="hall"||room==="passage")&&<button type="button" className={styles.turnAround} data-camera-ui data-hall-turn aria-label={room==="hall"?"Turn around toward kitchen":"Turn around toward main hall"} disabled={Boolean(transition)} onClick={()=>onMove(room==="hall"?"passage":"hall")}>↻ <span>{room==="hall"?"Turn around · Kitchen":"Turn around · Main hall"}</span></button>}

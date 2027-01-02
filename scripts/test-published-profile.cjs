@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const source=fs.readFileSync(path.join(__dirname,'../components/portfolio/published-profile.ts'),'utf8');
+const mod={exports:{}};new Function('exports','module',ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(mod.exports,mod);
+const {publishedBiography,publishedExperience,profileSkillGroups}=mod.exports;
+const legacy='Saikumar has built a professional career over the last 2 years primarily within the Fintech and Enterprise Resource Planning (ERP) domains. Old text.';
+const old={about:{biography:legacy,experience:[{company:'Finsol Consultancy Pvt Ltd',position:'Associate Software Engineer',startDate:'2022',endDate:'Present'}]},skills:{frontend:[{name:'ReactJS'}],backend:['Firebase']}};
+assert.doesNotMatch(publishedBiography(old),/2 years|2022|front-end focus/);
+assert.match(publishedBiography(old),/Finsol Consultancy/);assert.equal(publishedExperience(old)[0].startDate,undefined);assert.equal(old.about.experience[0].startDate,'2022');
+const revised={...old,about:{biography:'A newly published authored biography.',experience:[{...old.about.experience[0],startDate:'Dec 2023'}]},skills:{...old.skills,backend:['Firebase','Node.js']}};
+assert.equal(publishedBiography(revised),revised.about.biography);assert.equal(publishedExperience(revised)[0].startDate,'Dec 2023');assert.deepEqual(profileSkillGroups(revised)[1].values,['Firebase','Node.js']);
+console.log('Legacy authored text and conflicting date presentation guarded without mutating input; revised published snapshot renders verbatim.');

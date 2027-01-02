@@ -24,3 +24,9 @@
 .target:not([data-prop=clock]):hover>i,.target:not([data-prop=clock]):hover>span,.target:not([data-prop=clock]):focus-visible>i,.target:not([data-prop=clock]):focus-visible>span{opacity:1}
 .target[data-prop=ac]>i[data-lit=true]{opacity:1;width:6px;height:6px;box-shadow:0 0 7px #a4db9b}
 .stand{background:transparent;border:0;text-shadow:0 1px 5px #000}
+/* Light, translucent air ribbons are attached to the physical vent projection. */
+.airflow{position:absolute;pointer-events:none;transform-origin:50% 0;visibility:hidden;isolation:isolate;overflow:hidden;opacity:.78;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);z-index:1}
+.airflow i{position:absolute;top:0;width:14%;height:100%;left:11%;background:linear-gradient(180deg,#d9edf35e,#bbd8e342 33%,#b3d7e218 70%,transparent);filter:blur(3px);border-radius:42% 42% 80% 80%;transform-origin:top;animation:coolAir 2.7s linear infinite}
+.airflow i:nth-child(2){left:32%;animation-delay:-.75s}.airflow i:nth-child(3){left:54%;animation-delay:-1.55s}.airflow i:nth-child(4){left:76%;animation-delay:-2.1s}
+@keyframes coolAir{0%{opacity:0;transform:translateY(-17%) scaleX(.7)}25%{opacity:.7}70%{opacity:.32}100%{opacity:0;transform:translateY(64%) scaleX(1.5)}}
+@media(prefers-reduced-motion:reduce){.airflow i{animation:none;opacity:.36}}
