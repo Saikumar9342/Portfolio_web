@@ -94,3 +94,41 @@
 .microRole{color:#bab9aa}
 @media(max-width:760px){.space .plane{width:160px}.microlabel{top:17px;left:16px;max-width:74vw}.microlabel h1{font-size:37px;margin:10px 0 6px!important}.archiveByline{margin-top:5px}.archiveHint{bottom:12px;left:16px;font-size:9px}.microlabel[data-focused=true]{max-width:74vw;top:18px}.microlabel[data-focused=true] h2{font-size:28px}}
 @media(max-height:680px) and (min-width:761px){.microlabel h1{font-size:clamp(34px,3.5vw,67px);margin:10px 0 8px!important}.microlabel{top:20px}.archiveByline{margin-top:5px}}
+
+/* V29 / ARCHIVE RING — a dimensional contact-sheet sculpture, with one clear center. */
+.orbit[data-archive-ring]{background:#111210;--ink:#f3eee6;--accent:#d9b88d}
+.orbit[data-archive-ring] .atmosphere{background:radial-gradient(ellipse at 50% 47%,#37342b 0%,#211f1a 31%,#151613 58%,#0f110f 90%)}
+.orbit[data-archive-ring] .atmosphere:after{background:linear-gradient(135deg,#b1a08412,transparent 28%,#0002 78%);opacity:1}
+.orbit[data-archive-ring] .diagram{inset:0;opacity:.72;transform:rotateY(var(--ring-yaw,0deg)) rotateX(var(--ring-pitch,0deg));transform-origin:center;transform-style:preserve-3d}
+.orbit[data-archive-ring] .diagram svg{position:absolute;inset:0;width:100%;height:100%}
+.orbit[data-archive-ring] .plane{width:300px}
+.orbit[data-archive-ring] .planeArt{aspect-ratio:1.70;border-radius:2px;outline:1px solid #e7d6b77a;box-shadow:0 13px 22px #0009,0 0 18px #c8ac7e0a}
+.orbit[data-archive-ring] .plane:hover .planeArt,.orbit[data-archive-ring] .plane:focus-visible .planeArt,.orbit[data-archive-ring] .plane[data-focused=true] .planeArt{outline:2px solid #edcb91;box-shadow:0 16px 40px #0008,0 0 22px #e4bb7042}
+.orbit[data-archive-ring] .plane[data-focused=true] .planeArt{border-radius:4px}
+.orbit[data-archive-ring] .planeMeta{min-height:28px;padding:7px 0 0;gap:5px}
+.orbit[data-archive-ring] .planeMeta strong{font-size:17px;line-height:1.16;letter-spacing:-.025em;color:#f1e9db}
+.orbit[data-archive-ring] .planeMeta small{font-size:11px}
+.orbit[data-archive-ring] .plane:not([data-focused=true]) .planeMeta small{display:none}
+.orbit[data-archive-ring] .plane:not([data-focused=true]) .planeMeta>img{width:19px;height:19px}
+.orbit[data-archive-ring] .plane:not([data-focused=true]) .planeMeta i{display:none}
+.orbit[data-archive-ring] .planeNumber{color:#f8ead4;left:8px;top:8px;background:#171714d9;border:0;font-size:11px;border-radius:1px}
+.orbit[data-archive-ring] .microlabel{top:50%;left:50%;transform:translate(-50%,-50%);width:min(37vw,550px);max-width:none;text-align:center;transition:opacity .25s;pointer-events:none;z-index:4}
+.orbit[data-archive-ring] .microlabel .eyebrow{justify-content:center;letter-spacing:.22em;color:#d0bda3;font-size:clamp(8px,.72vw,11px)}
+.orbit[data-archive-ring] .microlabel h1{font-size:clamp(55px,7.85vw,150px);font-weight:620;line-height:.79;letter-spacing:-.085em;margin:22px 0 18px!important;color:#f2ece2}
+.orbit[data-archive-ring] .microlabel h1 span{color:#d7ac76}
+.orbit[data-archive-ring] .microKind{font-size:clamp(13px,1.33vw,22px);color:#e8dfd0;font-weight:400;letter-spacing:-.04em}
+.orbit[data-archive-ring] .archiveByline{color:#c3ab8b;margin-top:12px;font-size:clamp(8px,.65vw,11px);letter-spacing:.11em}
+.orbit[data-archive-ring] .archiveHint{left:50%;transform:translateX(-50%);bottom:clamp(17px,3vh,35px);text-align:center;white-space:nowrap;color:#c1b5a4;font-size:11px}
+.orbit[data-archive-ring] .archiveHint strong{display:none}
+.orbit[data-archive-ring] .archiveHint br{display:none}
+.orbit[data-archive-ring] .microlabel[data-focused=true]{top:clamp(26px,9vh,90px);left:clamp(22px,4.3vw,78px);transform:none;text-align:left;max-width:min(26vw,340px);width:auto}
+.orbit[data-archive-ring] .microlabel[data-focused=true] .eyebrow{justify-content:flex-start;letter-spacing:.09em}
+.orbit[data-archive-ring] .microlabel[data-focused=true] h2{font-size:clamp(34px,3.9vw,72px);line-height:1.01;letter-spacing:-.062em}
+.orbit[data-archive-ring] .microlabel[data-focused=true] .microKind{font-size:15px}
+.orbit[data-archive-ring][data-viewing=true] .archiveHint{left:clamp(22px,4.3vw,78px);transform:none;text-align:left}
+@media(max-height:680px) and (min-width:761px){.orbit[data-archive-ring] .microlabel h1{font-size:clamp(50px,7.5vw,110px);margin:12px 0!important}.orbit[data-archive-ring] .archiveByline{margin-top:8px}.orbit[data-archive-ring] .archiveHint{bottom:8px}}
+@media(max-width:760px){.orbit[data-archive-ring] .microlabel{width:55vw}.orbit[data-archive-ring] .microlabel h1{font-size:clamp(30px,10vw,58px);margin:12px 0!important}.orbit[data-archive-ring] .microKind{font-size:12px}.orbit[data-archive-ring] .archiveByline{margin-top:5px;letter-spacing:.04em}.orbit[data-archive-ring] .microlabel[data-focused=true]{max-width:78vw;left:15px;top:20px}.orbit[data-archive-ring] .microlabel[data-focused=true] h2{font-size:30px}.orbit[data-archive-ring] .archiveHint{font-size:9px;bottom:10px}.orbit[data-archive-ring] .planeMeta strong{font-size:17px}}
+/* Keep the instructional cue clear of the bottom print and the rotating ring in bounds. */
+.orbit[data-archive-ring] .diagram svg{transform:scale(.95)}
+.orbit[data-archive-ring] .archiveHint{left:clamp(20px,3.6vw,70px);transform:none;text-align:left;bottom:clamp(17px,3vh,35px)}
+@media(max-width:760px){.orbit[data-archive-ring] .archiveHint{left:16px;bottom:12px}}.orbit[data-archive-ring] .microlabel:not([data-focused=true]){transform:translate(-50%,-50%) scale(var(--ring-identity-scale,1))}
