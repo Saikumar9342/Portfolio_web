@@ -183,3 +183,6 @@
 .airflow i:nth-child(2){left:32%;animation-delay:-.75s}.airflow i:nth-child(3){left:54%;animation-delay:-1.55s}.airflow i:nth-child(4){left:76%;animation-delay:-2.1s}
 @keyframes coolAir{0%{opacity:0;transform:translateY(-17%) scaleX(.7)}25%{opacity:.7}70%{opacity:.32}100%{opacity:0;transform:translateY(64%) scaleX(1.5)}}
 @media(prefers-reduced-motion:reduce){.airflow i{animation:none;opacity:.36}}
+.officeLightShade{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 63% 62%,#150e0780,#100a05ba 75%);opacity:0;transition:opacity .55s ease}
+.officeLightShade[data-lit=false]{opacity:.85}
+@media(prefers-reduced-motion:reduce){.officeLightShade{transition:none}}

@@ -9,6 +9,7 @@ import {EditorialMotion,motionSource,screeningSource,stopEditorialPreview,useEdi
 import styles from "./house-rooms.module.css";
 import {KitchenWorkbench} from "./house-kitchen";
 import {HiddenPhone,ResumeNotebook,OfficePC} from "./house-personal";
+import {RoomRefreshments} from "./house-refreshments";
 import {InterestJournal,LocalClock,type Interest} from "./house-objects";
 import {useHouseSound} from "./house-sound";
 
@@ -20,7 +21,7 @@ export type Door={room:HouseRoom;rect:Rect;hinge?:"left"|"right";label?:string;c
 type Geometry={width:number;height:number;doors:Door[];wall?:Rect;screen?:Rect;wardrobe?:Rect;kitchenBoard?:Rect;officeScreen?:Rect};
 export const roomNames:Record<HouseRoom,string>={entrance:"Entrance",hall:"Hall",gallery:"Project gallery",study:"Career study",screening:"Screening room",bedroom:"Quiet room",kitchen:"Skills kitchen",passage:"Kitchen passage",office:"Office"};
 const HOUSE="/spatial-archive/house";
-export function roomImage(room:HouseRoom){return `${HOUSE}/${room==="entrance"?"entrance-refined":room==="study"?"study-curated":room==="screening"?"screening-lived-in":room==="gallery"?"gallery":room}.webp`;}
+export function roomImage(room:HouseRoom){return `${HOUSE}/${room==="entrance"?"entrance-refined":room==="study"?"study-curated":room==="screening"?"house-screening-snacks":room==="gallery"?"gallery":room}.webp`;}
 const decodedRooms=new Set<HouseRoom>();
 let pendingImage:{room:HouseRoom;promise:Promise<boolean>}|null=null;
 export function prefetchRoomImage(room:HouseRoom):Promise<boolean>{
@@ -135,6 +136,9 @@ export function HouseRoomScene({room,transition,entries,data,profileState,onMove
     {room==="office"&&cfg.officeScreen&&<OfficePC data={data} profileState={profileState} entries={entries} rect={cfg.officeScreen} onProfile={onProfile} onOpen={onOpen} onResume={openResume} onPower={setPcFocused}/>}
     {room==="study"&&<><StudyWall data={data} profileState={profileState} entries={entries} onProfile={onProfile} onOpen={onOpen} onResume={openResume}/><button type="button" className={styles.furniture} data-study-caliper aria-label="Read mechanical engineering education" style={box({x:598,y:718,w:112,h:63})} onClick={openResume}><span>Engineering roots</span></button><button type="button" className={styles.furniture} data-study-sketchbook aria-label="Read technical practice notebook" style={box({x:1036,y:733,w:220,h:59})} onClick={openResume}><span>Technical practice</span></button><div className={styles.studyClock} style={box({x:949,y:668,w:50,h:50})}><LocalClock/></div></>}
     {room==="screening"&&cfg.screen&&<><RoomScreen entries={entries} rect={cfg.screen} controlHost={controlHost}/>{entries.find(e=>e.key==="pulse")&&<button type="button" className={styles.furniture} data-screening-controller aria-label="Explore Pulse desktop game activity project" style={box({x:927,y:770,w:118,h:59})} onClick={e=>onOpen(entries.find(e=>e.key==="pulse")!,e.currentTarget)}><span>Pulse / Gaming</span></button>}</>}
+    {["hall","screening","kitchen","office"].includes(room)&&<RoomRefreshments room={room} source={source} height={cfg.height}/>}
+    {room==="office"&&<><div className={styles.officeLightShade} data-lit={lamp} aria-hidden="true"/><button className={styles.furniture} type="button" data-office-light aria-pressed={lamp} aria-label={lamp?"Turn office light off":"Turn office light on"} style={box({x:489,y:383,w:35,h:36})} onClick={()=>{void sound.effect("power");setLamp(v=>!v)}}><span>{lamp?"Switch light off":"Switch light on"}</span></button></>}
+    {room==="hall"&&([{x:726,y:352,w:118,h:139},{x:859,y:352,w:111,h:139}]).map((rect,i)=><button key={i} className={styles.furniture} type="button" data-hall-picture aria-label="Read travel journal from coastal picture" style={box(rect)} onClick={()=>{void sound.effect("paper");setInterest("travel")}}><span>Read travel journal</span></button>)}
     {room==="kitchen"&&cfg.kitchenBoard&&<KitchenWorkbench entries={entries} rect={cfg.kitchenBoard} controlHost={controlHost} onOpen={onOpen}/>}
     {room==="bedroom"&&cfg.wardrobe&&<Wardrobe rect={cfg.wardrobe} entries={entries} onOpen={onOpen} source={source} width={cfg.width} height={cfg.height} controlHost={controlHost}/>}
    </div>

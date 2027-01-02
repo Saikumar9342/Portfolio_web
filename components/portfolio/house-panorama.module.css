@@ -30,3 +30,5 @@
 .airflow i:nth-child(2){left:32%;animation-delay:-.75s}.airflow i:nth-child(3){left:54%;animation-delay:-1.55s}.airflow i:nth-child(4){left:76%;animation-delay:-2.1s}
 @keyframes coolAir{0%{opacity:0;transform:translateY(-17%) scaleX(.7)}25%{opacity:.7}70%{opacity:.32}100%{opacity:0;transform:translateY(64%) scaleX(1.5)}}
 @media(prefers-reduced-motion:reduce){.airflow i{animation:none;opacity:.36}}
+.target[data-coffee-lifted=true]::before{content:"";position:absolute;inset:0;background:url("/spatial-archive/house/hall-panorama.webp") var(--coffee-bg-position) / var(--coffee-bg-size) no-repeat;clip-path:inset(0);border-radius:2px;pointer-events:none}
+.target[data-coffee-lifted=true]>i,.target[data-coffee-lifted=true]>span{opacity:0!important}

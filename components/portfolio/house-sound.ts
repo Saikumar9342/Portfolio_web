@@ -1,13 +1,13 @@
 "use client";
 import {createContext,useCallback,useContext,useEffect,useRef,useState} from "react";
-export type HouseEffect="footsteps"|"door"|"doorbell"|"drawer"|"paper"|"ignition"|"sizzle"|"controller"|"power";
+export type HouseEffect="footsteps"|"door"|"doorbell"|"drawer"|"paper"|"ignition"|"sizzle"|"controller"|"power"|"sip"|"mug-setdown"|"crunch"|"burp";
 type SoundName=HouseEffect|"music"|"garden"|"room";
 type Atmosphere="garden"|"room";
 type Loop={source:AudioBufferSourceNode;gain:GainNode;name:SoundName};
 const BASE="/spatial-archive/house/audio";
 const KEY="house-of-work-sound-muted-v1";
 const MUSIC_GAIN=.21,AMBIENCE_GAIN={garden:.24,room:.13},MASTER=.68;
-const EFFECT_GAIN:Record<HouseEffect,number>={footsteps:.29,door:.34,doorbell:.29,drawer:.31,paper:.24,ignition:.28,sizzle:.22,controller:.22,power:.23};
+const EFFECT_GAIN:Record<HouseEffect,number>={footsteps:.29,door:.34,doorbell:.29,drawer:.31,paper:.24,ignition:.28,sizzle:.22,controller:.22,power:.23,sip:.28,"mug-setdown":.22,crunch:.27,burp:.20};
 function fade(gain:AudioParam,value:number,ctx:AudioContext,seconds=.28){const now=ctx.currentTime;gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);gain.linearRampToValueAtTime(value,now+seconds)}
 class HouseAudio{
  private ctx:AudioContext|null=null;private master:GainNode|null=null;private music:Loop|null=null;private atmosphere:Loop|null=null;private pendingMusic=false;private pendingAtmosphere=0;private desired:Atmosphere="garden";private cache=new Map<SoundName,Promise<AudioBuffer|null>>();private abort=new AbortController();private last=new Map<HouseEffect,number>();private effectTokens=new Map<HouseEffect,number>();private effects=new Map<AudioBufferSourceNode,{name:HouseEffect;gain:GainNode}>();private walkToken=0;private suspendTimer:number|null=null;private extension:"ogg"|"mp3"="ogg";private disposed=false;private acOn=false;private fan:{source:AudioBufferSourceNode;gain:GainNode;filter:BiquadFilterNode}|null=null;
@@ -50,6 +50,7 @@ class HouseAudio{
   }catch{}
  }
  setAc(on:boolean){this.acOn=on;this.updateFan()}
+ prepare(names:HouseEffect[]){if(this.enabled&&this.ctx)for(const name of names)void this.load(name)}
  private clearSuspend(){if(this.suspendTimer!==null){window.clearTimeout(this.suspendTimer);this.suspendTimer=null}}
  async gesture(){
   if(this.muted||this.disposed||!this.visible||!this.init())return false;
@@ -65,25 +66,25 @@ class HouseAudio{
  setMuted(value:boolean){this.muted=value;if(value)this.pause()}
  setVisible(value:boolean){this.visible=value;if(!value)this.pause();else if(this.unlocked&&!this.muted)void this.gesture()}
  setAtmosphere(value:Atmosphere){if(this.desired===value)return;this.desired=value;this.pendingAtmosphere++;this.ensureAtmosphere()}
- play(name:HouseEffect,muffled=false,indoor=false){
-  if(!this.enabled||!this.ctx||!this.master)return;
-  if(name!=="footsteps"&&Array.from(this.effects.values()).some(e=>e.name===name))return;const now=performance.now(),prior=this.last.get(name)??-Infinity,walkToken=this.walkToken,effectToken=this.effectTokens.get(name)||0;if(now-prior<160)return;this.last.set(name,now);
-  void this.load(name).then(buffer=>{
+ async play(name:HouseEffect,muffled=false,indoor=false,awaited=false):Promise<boolean>{
+  if(!this.enabled||!this.ctx||!this.master)return false;
+  if(name!=="footsteps"&&Array.from(this.effects.values()).some(e=>e.name===name))return false;const now=performance.now(),prior=this.last.get(name)??-Infinity,walkToken=this.walkToken,effectToken=this.effectTokens.get(name)||0;if(now-prior<160)return false;this.last.set(name,now);
+  return this.load(name).then(buffer=>{
    const ctx=this.ctx,master=this.master;
-   if(!buffer||!ctx||!master||!this.enabled||performance.now()-now>1400||this.effects.size>=5||(name==="footsteps"&&walkToken!==this.walkToken)||effectToken!==(this.effectTokens.get(name)||0))return;
+   if(!buffer||!ctx||!master||!this.enabled||performance.now()-now>(awaited?4200:1400)||this.effects.size>=5||(name==="footsteps"&&walkToken!==this.walkToken)||effectToken!==(this.effectTokens.get(name)||0))return false;
    try{const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;gain.gain.value=EFFECT_GAIN[name]*(muffled?.58:indoor?.82:1);const filter=muffled||indoor?ctx.createBiquadFilter():null;if(filter){filter.type="lowpass";filter.frequency.value=muffled?850:2400;source.connect(filter);filter.connect(gain)}else source.connect(gain);gain.connect(master);this.effects.set(source,{name,gain});source.onended=()=>{this.effects.delete(source);source.disconnect();filter?.disconnect();gain.disconnect()};source.start();
     if(this.music){const g=this.music.gain.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(MUSIC_GAIN*.52,t+.08);g.linearRampToValueAtTime(MUSIC_GAIN,t+Math.min(buffer.duration+.3,1.8))}
-   }catch{}
+   return true}catch{return false}
   })
  }
  stop(name:HouseEffect){this.effectTokens.set(name,(this.effectTokens.get(name)||0)+1);const ctx=this.ctx;if(!ctx)return;this.effects.forEach((data,node)=>{if(data.name===name)try{fade(data.gain.gain,0,ctx,.12);node.stop(ctx.currentTime+.14)}catch{}})}
  cancelSteps(){this.walkToken++;const ctx=this.ctx;if(!ctx)return;this.effects.forEach((data,node)=>{if(data.name==="footsteps")try{fade(data.gain.gain,0,ctx,.12);node.stop(ctx.currentTime+.14)}catch{}})}
- walk(muffled=false,indoor=false){this.cancelSteps();if(!this.enabled)return;this.play("footsteps",muffled,indoor);/* The supplied clip contains a short walking cadence, so never layer repeated loops. */ }
+ walk(muffled=false,indoor=false,awaited=false){this.cancelSteps();if(!this.enabled)return Promise.resolve(false);return this.play("footsteps",muffled,indoor,awaited);/* The supplied clip contains a short walking cadence, so never layer repeated loops. */ }
  dispose(){if(this.disposed)return;this.disposed=true;this.updateFan();this.abort.abort();this.cancelSteps();this.clearSuspend();this.effects.forEach((_,e)=>{try{e.stop()}catch{}});this.effects.clear();for(const loop of [this.music,this.atmosphere])if(loop){try{loop.source.stop()}catch{}}this.music=null;this.atmosphere=null;const ctx=this.ctx;this.ctx=null;this.master=null;if(ctx)void ctx.close().catch(()=>{});this.cache.clear()}
 }
-type HouseSoundActions={effect:(name:HouseEffect)=>void;stop:(name:HouseEffect)=>void;walk:(muffled?:boolean)=>void;cancelWalk:()=>void;ac:(on:boolean)=>void};
+type HouseSoundActions={effect:(name:HouseEffect,awaited?:boolean)=>Promise<boolean>|undefined;stop:(name:HouseEffect)=>void;walk:(muffled?:boolean,awaited?:boolean)=>Promise<boolean>|undefined;cancelWalk:()=>void;ac:(on:boolean)=>void;prepare:(names:HouseEffect[])=>void};
 export function emitHouseSound(name:HouseEffect){if(typeof window!=="undefined")window.dispatchEvent(new CustomEvent("house-sound-action",{detail:name}))}
-const noop:HouseSoundActions={effect:()=>{},stop:()=>{},walk:()=>{},cancelWalk:()=>{},ac:()=>{}};
+const noop:HouseSoundActions={effect:()=>undefined,stop:()=>{},walk:()=>undefined,cancelWalk:()=>{},ac:()=>{},prepare:()=>{}};
 export const HouseSoundContext=createContext<HouseSoundActions>(noop);
 export function useHouseSound(){return useContext(HouseSoundContext)}
 export function useHouseAudio(room:string){
@@ -94,11 +95,12 @@ export function useHouseAudio(room:string){
  useEffect(()=>{engine.current?.setAtmosphere(room==="entrance"?"garden":"room")},[room]);
  const gesture=useCallback(()=>{void engine.current?.gesture().then(ok=>{if(ok)setActive(true)})},[]);
  const toggle=useCallback(()=>{const current=engine.current!;const next=active&&!current.muted;current.setMuted(next);setMuted(next);try{localStorage.setItem(KEY,next?"1":"0")}catch{}if(!next)gesture()},[active,gesture]);
- const effect=useCallback((name:HouseEffect)=>engine.current?.play(name),[]);
+ const effect=useCallback((name:HouseEffect,awaited=false)=>engine.current?.play(name,false,false,awaited),[]);
  const stop=useCallback((name:HouseEffect)=>engine.current?.stop(name),[]);
- const walk=useCallback((muffled=false)=>engine.current?.walk(muffled,indoor.current),[]);
+ const walk=useCallback((muffled=false,awaited=false)=>engine.current?.walk(muffled,indoor.current,awaited),[]);
  const cancelWalk=useCallback(()=>engine.current?.cancelSteps(),[]);
  const ac=useCallback((on:boolean)=>engine.current?.setAc(on),[]);
+ const prepare=useCallback((names:HouseEffect[])=>engine.current?.prepare(names),[]);
  useEffect(()=>{const onAction=(event:Event)=>{const name=(event as CustomEvent<HouseEffect>).detail;if(Object.hasOwnProperty.call(EFFECT_GAIN,name)){gesture();effect(name)}};window.addEventListener("house-sound-action",onAction);return()=>window.removeEventListener("house-sound-action",onAction)},[gesture,effect]);
- return {muted,active:active&&!muted,gesture,toggle,effect,stop,walk,cancelWalk,ac}
+ return {muted,active:active&&!muted,gesture,toggle,effect,stop,walk,cancelWalk,ac,prepare}
 }

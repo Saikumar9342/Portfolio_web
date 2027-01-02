@@ -1,0 +1,18 @@
+.prop,.snackProp{position:absolute;z-index:7;overflow:visible;pointer-events:none}
+.prop button,.snackProp button{position:absolute;inset:-4px;display:block;background:transparent!important;border:1px solid transparent!important;pointer-events:auto;border-radius:4px;cursor:pointer;color:#f5e6cd}
+.prop button span,.snackProp button span{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-7px);white-space:nowrap;background:#302418dd;border:1px solid #c4a576;padding:6px 9px;font:13px Georgia,serif;opacity:0;transition:opacity .18s;pointer-events:none}
+.prop button:not(:disabled):hover span,.prop button:not(:disabled):focus-visible span,.snackProp button:hover span,.snackProp button:focus-visible span{opacity:1}
+.prop button:focus-visible,.snackProp button:focus-visible{outline:1px solid #edc994!important;outline-offset:2px!important}
+.mugPatch{position:absolute;inset:0;background-repeat:no-repeat;clip-path:inset(0);pointer-events:none;border-radius:2px}
+.mugPatch[data-left-handle=false]{clip-path:inset(0)}
+.cookiePlate{position:absolute;inset:1px 1px 2px;border-radius:50%;background:#98734b url("/spatial-archive/house/house-screening-snacks.webp") -894px -910px / 1180px 1366px no-repeat;border:0;box-shadow:0 3px 3px #311a0b75;pointer-events:none}
+.cookiePlate img{width:32px;height:23px;position:absolute;object-fit:contain;filter:drop-shadow(0 2px 1px #39230b7a)}
+.overlay{position:fixed;inset:0;z-index:1000;pointer-events:none;overflow:hidden}
+.lift{position:absolute;top:70%;left:50%;width:min(268px,46vw);transform-origin:center;filter:drop-shadow(0 10px 17px #25160b60);animation:mugLift 1.9s cubic-bezier(.22,.78,.25,1) both}
+.lift[data-refreshment-lift=cookie]{width:min(190px,46vw);animation:cookieLift 1.45s cubic-bezier(.22,.78,.25,1) both}
+.lift img{width:100%;height:auto;display:block}
+.reaction{position:absolute;left:50%;top:75%;transform:translate(-50%,-50%);white-space:nowrap;padding:9px 15px;background:#2f2419dc;color:#f4dfb8;border:1px solid #c19a65a0;border-radius:3px;font:italic 15px Georgia,serif;animation:reaction .35s ease}
+@keyframes mugLift{0%{transform:translate(calc(-50% + var(--lift-x)),calc(-50% + var(--lift-y))) scale(var(--lift-scale));opacity:.5}24%{transform:translate(-50%,-50%) scale(1) rotate(-5deg);opacity:1}48%{transform:translate(-50%,-37%) scale(1.18) rotate(-17deg);opacity:1}66%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}93%{opacity:1}100%{transform:translate(calc(-50% + var(--lift-x)),calc(-50% + var(--lift-y))) scale(var(--lift-scale));opacity:0}}
+@keyframes cookieLift{0%{transform:translate(calc(-50% + var(--lift-x)),calc(-50% + var(--lift-y))) scale(var(--lift-scale));opacity:.6}32%{transform:translate(-50%,-50%) scale(1) rotate(-8deg);opacity:1}50%{transform:translate(-50%,15%) scale(1.22);opacity:1}75%,100%{transform:translate(-50%,100%) scale(1.3);opacity:0}}
+@keyframes reaction{from{opacity:0;transform:translate(-50%,-45%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media(prefers-reduced-motion:reduce){.lift,.lift[data-refreshment-lift=cookie]{animation:none;transform:translate(-50%,-50%)}.reaction{animation:none}}
