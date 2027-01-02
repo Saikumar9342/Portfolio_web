@@ -1,0 +1,77 @@
+.nightstand{position:absolute;left:478px;top:649px;width:186px;height:68px;z-index:5;perspective:500px}
+.drawerFront{position:absolute;inset:0;width:100%;height:100%;border:0!important;padding:0!important;background:url("/spatial-archive/house/bedroom.webp") -478px -649px/1672px 941px no-repeat!important;transform-origin:bottom center;transition:transform .65s cubic-bezier(.22,.72,.24,1);color:#e5d0a9!important;cursor:pointer!important}
+.drawerFront span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:11px Georgia,serif;white-space:nowrap;padding:6px 9px;background:#2b1b0edc;border:1px solid #b88d5a80;opacity:0;transition:opacity .2s}
+.drawerFront:hover span,.drawerFront:focus-visible span,.nightstand[data-drawer-open=true] .drawerFront span{opacity:1}
+.nightstand[data-drawer-open=true] .drawerFront{transform:translateY(45px) rotateX(-20deg);box-shadow:0 10px 10px #21130875}
+.drawerInterior{position:absolute;inset:0;background:linear-gradient(100deg,#21150d,#4a2f1b,#1b110a);border:7px solid #4a2e18;box-shadow:inset 0 0 10px #0009;display:flex;justify-content:center;align-items:center}
+.drawerInterior .hiddenPhone{width:30px;height:49px;background:linear-gradient(135deg,#252720,#0b0b0a)!important;border:2px solid #615a4c!important;border-radius:6px;padding:0!important;position:relative;transform:rotate(-16deg);color:#ccb68c!important;box-shadow:2px 3px 8px #0009}
+.hiddenPhone i{position:absolute;top:2px;left:9px;right:9px;height:2px;background:#050505;border-radius:6px}
+.hiddenPhone span{font:10px Arial,sans-serif}
+.phoneDialog{background:none!important;border:0!important;box-shadow:none!important;max-width:none!important;max-height:none!important;padding:0!important;margin:auto!important;overflow:visible!important;color:#efe7d8}
+.phoneDialog::backdrop{background:#17100bbd;backdrop-filter:blur(4px)}
+.phoneBody{width:min(340px,88vw);max-height:88dvh;overflow:auto;border:8px solid #2b2c28;border-radius:43px;background:linear-gradient(165deg,#f1ead6,#dcd1b5);padding:28px 20px 17px;color:#2d3026;box-shadow:0 15px 35px #000b,inset 0 0 0 1px #b09b70;position:relative;animation:liftPhone .5s cubic-bezier(.18,.72,.2,1)}
+@keyframes liftPhone{from{transform:translateY(180px) rotate(-12deg) scale(.55);opacity:0}to{transform:none;opacity:1}}
+.phoneNotch{position:absolute;left:50%;top:5px;width:90px;height:15px;border-radius:20px;background:#151612;transform:translateX(-50%)}
+.phoneStatus{display:flex;align-items:center;justify-content:space-between;font:10px Consolas,monospace;letter-spacing:.13em;color:#60583f;margin-bottom:12px}
+.phoneStatus button{font-size:22px!important;color:#413425!important;padding:0 4px!important}
+.contactAvatar{width:60px;height:60px;border-radius:50%;background:#4d553e;color:#eee3bd;font:600 21px Georgia,serif;display:grid;place-items:center;margin:0 auto 13px}
+.phoneBody h2{text-align:center;font:24px Georgia,serif;margin:0 0 5px!important;color:#2d3026}
+.phoneBody p{text-align:center;font-size:12px;color:#655b43;margin:0 0 16px!important}
+.phoneBody .contactRow{display:grid;grid-template-columns:1fr auto;gap:3px;margin:7px 0;border:1px solid #b5a48673!important;background:#f1e4c6!important;text-align:left;padding:11px 12px!important;width:100%;border-radius:7px;text-decoration:none;color:#473a26!important}
+.contactRow>span{font:10px Consolas,monospace;color:#796446;grid-column:1}
+.contactRow strong{font:13px Arial,sans-serif;overflow-wrap:anywhere;grid-column:1}
+.contactRow i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal}
+.phoneHome{width:100px;height:4px;border-radius:9px;background:#29291f;margin:18px auto 3px}
+.resumeDesk{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;background:#69472b url("/spatial-archive/house/reading-desk.webp") center/cover fixed no-repeat!important;overflow:auto!important;color:#392817}
+.resumeDesk::backdrop{background:#1a120b}
+.resumeOpen{width:min(1200px,88vw);margin:18px auto;padding:10px 0 20px}
+.resumeOpen header{display:flex;justify-content:space-between;align-items:center;padding:10px 0;color:#f1d7ad;font:12px Consolas,monospace;letter-spacing:.1em;text-shadow:0 2px 3px #28170c}
+.resumeOpen header button{background:#39271adf!important;color:#e2c8a0!important;border:1px solid #bc9467!important;padding:9px 14px!important;font-size:13px!important}
+.resumeBook{display:grid;grid-template-columns:1fr 1.75fr;min-height:76vh;background:#764e2d;border:8px solid #4a2c18;border-radius:6px;box-shadow:4px 8px 11px #211207b0,0 18px 50px #28170c9a}
+.resumeCover{background:linear-gradient(100deg,#d8bb87,#f0dfb8 80%,#c3a77a);padding:35px;display:flex;flex-direction:column;gap:16px;border-right:2px solid #927448;box-shadow:inset -8px 0 13px #9b794131}
+.resumeCover>span{font:12px Consolas,monospace;color:#83603b;letter-spacing:.14em}
+.resumeCover h2{font:53px Georgia,serif;color:#48311e;margin:16px 0 0!important;letter-spacing:-.04em}
+.resumeCover p{font:16px Georgia,serif;color:#6a5033}
+.resumeCover a{font:13px Arial,sans-serif;border-bottom:1px solid #9c7d51;padding:8px 0;color:#543820!important;text-decoration:none}
+.pdfPage{width:100%;min-height:76vh;border:0;background:#f1e5c9}
+.pcTower{position:absolute;left:1409px;top:726px;width:39px;height:40px;z-index:6;background:transparent!important;border:0!important;border-radius:50%;padding:0!important;box-shadow:none}
+.pcTower[aria-pressed=true]{box-shadow:0 0 9px #acd8b0}
+.pcTower span{position:absolute;left:50%;top:105%;transform:translateX(-50%);font:11px Consolas,monospace;white-space:nowrap;background:#281b10dc;border:1px solid #9f7b4e;color:#efcc9d;padding:5px 8px}
+.monitor{position:absolute;z-index:5;background:#080a09;color:#e8dcc7;overflow:hidden;box-shadow:inset 0 0 4px #000;isolation:isolate}
+.monitor .pcOff{position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(ellipse,#161a16,#070907 70%)!important;color:#ae9a75!important;display:grid;place-content:center;gap:8px;text-align:center}
+.pcOff span{font-size:43px}.pcOff small{font:12px Consolas,monospace;letter-spacing:.1em}
+.pcBoot{height:100%;display:grid;place-content:center;gap:12px;text-align:center;font:44px Georgia,serif;color:#e8d5af}
+.pcBoot span{font:12px Consolas,monospace;letter-spacing:.09em}
+.browser{height:100%;display:flex;flex-direction:column;background:#e8ddc4;color:#282a22;text-align:left;overflow:hidden;font-family:Arial,sans-serif}
+.browser header{display:flex;justify-content:space-between;align-items:center;gap:11px;padding:7px 10px;background:#302c23;color:#d3bf96;font:11px Consolas,monospace}
+.browser header a{background:#60513c85;color:#f0deba!important;flex:1;text-align:center;padding:4px;text-decoration:none}
+.browser header button{color:#f1d1a3!important;font-size:16px!important;padding:0 4px!important}
+.browser nav{padding:6px 9px;background:#d6c7a5;border-bottom:1px solid #a69771;display:flex;gap:6px}
+.browser nav button{color:#41352a!important;font-size:12px!important;padding:4px 7px!important}
+.browser nav button[aria-pressed=true]{background:#595638!important;color:#f9e8c5!important}
+.pcProjects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:11px;overflow:auto;scrollbar-width:thin}
+.pcProjects button{color:#382b1d!important;background:#f3e5c3!important;border:1px solid #b6a48477!important;display:flex;flex-direction:column;gap:5px;text-align:left;padding:5px!important}
+.pcProjects img{width:100%;height:68px;object-fit:cover;display:block}
+.pcProjects strong{font-size:13px;display:block}
+.pcProjects small{font-size:10px;color:#635039;display:block}
+.pcPage{padding:16px;overflow:auto;display:grid;gap:8px}
+.pcPage h2{font:29px Georgia,serif;color:#3e2e1c;margin:0!important}
+.pcPage p{font:13px/1.5 Arial,sans-serif;margin:0}
+.pcPage a,.pcPage button{color:#4e3822!important;text-decoration:underline;text-align:left;padding:4px 0!important;font-size:12px!important}
+@media(max-width:760px){.resumeOpen{width:95vw;margin:8px auto}.resumeBook{display:block}.resumeCover{padding:15px;gap:7px}.resumeCover h2{font-size:34px;margin:5px 0!important}.resumeCover p{font-size:14px}.resumeCover a{padding:4px 0}.pdfPage{min-height:63vh}.phoneBody{border-radius:32px}}
+@media(prefers-reduced-motion:reduce){.phoneBody{animation:none}.drawerFront{transition:none}}
+.resumePage{padding:27px 36px;background:linear-gradient(100deg,#e8d2a7,#f4e5c9 15%,#ecdab7);font-family:Georgia,serif;color:#493522;text-align:left;overflow:visible}
+.resumePage>span{font:12px Consolas,monospace;color:#7f5a36;letter-spacing:.12em}
+.resumePage section{border-bottom:1px solid #a9885f80;padding:12px 0}
+.resumePage h3{font:22px Georgia,serif;margin:0 0 8px!important;color:#42301b}
+.resumePage strong{display:block;font:600 15px Georgia,serif}
+.resumePage p{font:14px/1.45 Georgia,serif;margin:4px 0!important}
+.resumePage small{font:11px Consolas,monospace;color:#765c38}
+.resumePage article{margin:8px 0 12px}
+.resumeCover strong{font:600 16px Georgia,serif}.resumeCover small{font-size:11px;line-height:1.4;color:#6d5132}
+@media(max-width:760px){.resumePage{padding:17px}.resumePage h3{font-size:19px}}
+.pcProjects{flex:1;min-height:0}
+.pcProjects img{height:45px}.pcProjects strong{font-size:12px}.pcProjects small{font-size:9px}
+.pcPagination{display:flex;align-items:center;justify-content:space-between;background:#d6c7a5;border-top:1px solid #a69771;padding:4px 8px;color:#4e3c26;font:9px Consolas,monospace;flex:none}
+.pcPagination button{font-size:10px!important;color:#4e3c26!important;padding:2px 4px!important}
+.pcPagination button:disabled{opacity:.4}

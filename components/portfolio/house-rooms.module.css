@@ -122,3 +122,23 @@
 .mapRooms button[data-map-room=entrance]{grid-column:2/3;grid-row:3/4;align-items:center;border-top:0!important}
 .mapRooms button{min-height:52px;padding:7px!important;font-size:11px!important}
 @media(max-width:760px){.roomScene::before{content:"";position:absolute;inset:0;background-image:var(--room-photo);background-size:cover;background-position:center;filter:blur(30px) brightness(.28);transform:scale(1.12);z-index:-1}.roomPlane{top:39%;overflow:visible}.floorPlan{width:min(315px,85vw)}}
+.roomScene{touch-action:none;cursor:grab}.roomPlane{will-change:transform}.roomScene [data-camera-ui]{touch-action:manipulation;cursor:default}
+.mapRooms{grid-template-rows:repeat(3,minmax(52px,auto))}.mapRooms button[data-map-room=kitchen]{grid-column:3/4;grid-row:3/4;border-color:#bfac7f88!important}
+.furniture{position:absolute;z-index:3;border:0!important;background:transparent!important;padding:0!important;cursor:pointer!important}
+.furniture span{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font:12px Georgia,serif;white-space:nowrap;background:#2a2017df;color:#f0d5ae;border:1px solid #b38a557a;padding:6px 10px;opacity:0;box-shadow:0 2px 6px #0005;pointer-events:none;transition:opacity .2s}
+.furniture:hover span,.furniture:focus-visible span,.furniture[aria-pressed=true]:not(.airConditioner) span{opacity:1}
+.furniture.airConditioner i{position:absolute;right:15px;top:28px;width:4px;height:4px;border-radius:50%;background:#392b20;box-shadow:0 0 3px #281b15}
+.furniture.airConditioner i[data-power=true]{background:#b5dd99;box-shadow:0 0 6px #a4dd90}
+.airConditioner span{top:118%}
+.lampShade{position:absolute;z-index:2;pointer-events:none;background:radial-gradient(ellipse,#0b080757 10%,#0a070529 38%,transparent 72%);mix-blend-mode:multiply;opacity:0;transition:opacity .4s ease}
+.lampShade[data-lit=false]{opacity:1}
+.turnAround,.standControl{position:absolute;z-index:7;font-size:12px!important;color:#ecd6b1!important;background:#171610dc!important;border:1px solid #b89d746e!important;border-radius:25px;padding:9px 14px!important;box-shadow:0 3px 15px #0006}
+.turnAround{bottom:7%;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center}
+.standControl{bottom:9%;right:4%}
+.roomScene[data-turning=true] .roomWorld{filter:brightness(.8);transition:transform .88s cubic-bezier(.35,.03,.35,1),filter .7s}
+.mapRooms{grid-template-rows:repeat(4,minmax(43px,auto))}
+.mapRooms button[data-map-room=passage]{grid-column:2/3;grid-row:3/4}
+.mapRooms button[data-map-room=entrance]{grid-column:2/3;grid-row:4/5}
+.mapRooms button[data-map-room=kitchen]{grid-column:3/4;grid-row:3/4}
+@media(max-width:760px){.turnAround{bottom:25%;font-size:11px!important;padding:9px 12px!important}.standControl{bottom:9%;right:4%}.furniture span{font-size:17px}}
+.mapRooms button[data-map-room=office]{grid-column:1/2;grid-row:3/4}

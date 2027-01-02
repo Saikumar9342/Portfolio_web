@@ -5,6 +5,14 @@ import type { ArchiveEntry } from "./spatial-archive-data";
 const clips=new Set(["anithix","atom","banking","bebridg","cards","graviton","orbis","pulse","studio","sugarerp","webview","wfm"]);
 let releaseActive:(()=>void)|null=null;
 export function stopEditorialPreview(){releaseActive?.()}
+export function screeningSource(entry:ArchiveEntry):{source:string;label:string;recorded:boolean}|undefined{
+ const title=entry.title.trim().toLowerCase(),dir="/spatial-archive/screenings/";
+ if(title==="anithix")return {source:dir+"anithix-real.mp4",label:"Actual public site walkthrough",recorded:true};
+ if(entry.key==="atom")return {source:dir+"atom-real.mp4",label:"Actual public marketing page walkthrough",recorded:true};
+ if(entry.key==="studio")return {source:dir+"studio-real-public.mp4",label:"Actual public sign-in screen",recorded:true};
+ if(entry.key==="orbis")return {source:dir+"orbis-real-public.mp4",label:"Actual public sign-in screen",recorded:true};
+ const source=motionSource(entry);return source?{source,label:"Editorial motion artwork, not a product demo",recorded:false}:undefined;
+}
 export function motionSource(entry:ArchiveEntry):string|undefined{
   // A published owner image must never be substituted with our editorial loop.
   if(!entry.cover||entry.provenance?.startsWith("Project image")) return;
@@ -12,10 +20,10 @@ export function motionSource(entry:ArchiveEntry):string|undefined{
   if(match&&clips.has(match[1]))return "/spatial-archive/motion/"+match[1]+".webm";
 }
 function motionAllowed(){return typeof window!=="undefined"&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&!document.hidden}
-export function useEditorialPreview(entry:ArchiveEntry,enabled=true){
+export function useEditorialPreview(entry:ArchiveEntry,enabled=true,sourceOverride?:string){
   const [active,setActive]=useState(false),[playing,setPlaying]=useState(false);
   const timer=useRef<number|null>(null),video=useRef<HTMLVideoElement>(null);
-  const source=motionSource(entry);
+  const source=sourceOverride||motionSource(entry);
   const stop=useCallback(()=>{
     if(timer.current!==null){window.clearTimeout(timer.current);timer.current=null}
     if(video.current){video.current.pause();video.current.removeAttribute("src");video.current.load()}

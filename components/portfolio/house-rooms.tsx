@@ -5,16 +5,18 @@ import {createPortal} from "react-dom";
 import type {PortfolioContent} from "@/hooks/usePortfolio";
 import type {ArchiveEntry} from "./spatial-archive-data";
 import type {ProfileSheet} from "./spatial-profile-routing";
-import {EditorialMotion,motionSource,stopEditorialPreview,useEditorialPreview} from "./editorial-motion";
+import {EditorialMotion,motionSource,screeningSource,stopEditorialPreview,useEditorialPreview} from "./editorial-motion";
 import styles from "./house-rooms.module.css";
+import {KitchenWorkbench} from "./house-kitchen";
+import {HiddenPhone,ResumeNotebook,OfficePC} from "./house-personal";
 
-export type HouseRoom="entrance"|"hall"|"gallery"|"study"|"screening"|"bedroom";
+export type HouseRoom="entrance"|"hall"|"gallery"|"study"|"screening"|"bedroom"|"kitchen"|"passage"|"office";
 export type InteriorRoom=Exclude<HouseRoom,"entrance"|"gallery">;
 export type HouseProfileState="loading"|"ready"|"unavailable";
 export type Rect={x:number;y:number;w:number;h:number};
 export type Door={room:HouseRoom;rect:Rect;hinge?:"left"|"right";label?:string;clip?:string};
-type Geometry={width:number;height:number;doors:Door[];wall?:Rect;screen?:Rect;wardrobe?:Rect};
-export const roomNames:Record<HouseRoom,string>={entrance:"Entrance",hall:"Hall",gallery:"Project gallery",study:"Career study",screening:"Screening room",bedroom:"Quiet room"};
+type Geometry={width:number;height:number;doors:Door[];wall?:Rect;screen?:Rect;wardrobe?:Rect;kitchenBoard?:Rect;officeScreen?:Rect};
+export const roomNames:Record<HouseRoom,string>={entrance:"Entrance",hall:"Hall",gallery:"Project gallery",study:"Career study",screening:"Screening room",bedroom:"Quiet room",kitchen:"Skills kitchen",passage:"Kitchen passage",office:"Office"};
 const HOUSE="/spatial-archive/house";
 export function roomImage(room:HouseRoom){return `${HOUSE}/${room==="gallery"?"gallery":room}.webp`;}
 const decodedRooms=new Set<HouseRoom>();
@@ -49,14 +51,17 @@ export function changeHouseUrl(room:HouseRoom,replace=false){
 // Source-image coordinates, calibrated against each original architectural scene.
 export const geometry:Record<InteriorRoom,Geometry>={
  hall:{width:1672,height:941,doors:[
-  {room:"gallery",rect:{x:526,y:316,w:164,h:359}},
+  {room:"gallery",rect:{x:526,y:316,w:164,h:359},clip:"polygon(0 0,100% 0,100% 73%,56% 73%,56% 100%,0 100%)"},
   {room:"study",rect:{x:1001,y:316,w:166,h:359}},
   {room:"screening",rect:{x:126,y:53,w:171,h:888},clip:"polygon(0 0,100% 12.61%,100% 91%,40.35% 100%,0 100%)"},
   {room:"bedroom",rect:{x:1380,y:53,w:163,h:888},hinge:"right",clip:"polygon(0 12.61%,100% 0,100% 100%,60.12% 100%,0 91.55%)"}
  ]},
  study:{width:1672,height:941,doors:[{room:"hall",rect:{x:1431,y:84,w:234,h:774},hinge:"right"}],wall:{x:245,y:126,w:1110,h:380}},
  screening:{width:1672,height:941,doors:[{room:"hall",rect:{x:32,y:151,w:224,h:634},hinge:"right"}],screen:{x:471,y:140,w:883,h:447}},
- bedroom:{width:1672,height:941,doors:[{room:"hall",rect:{x:1528,y:22,w:106,h:885},hinge:"right",label:"Hall",clip:"polygon(0 8.81%,100% 0,100% 100%,0 92.32%)"}],wardrobe:{x:715,y:46,w:729,h:763}}
+ bedroom:{width:1672,height:941,doors:[{room:"hall",rect:{x:1528,y:22,w:106,h:885},hinge:"right",label:"Hall",clip:"polygon(0 8.81%,100% 0,100% 100%,0 92.32%)"}],wardrobe:{x:715,y:46,w:729,h:763}},
+ passage:{width:1671,height:941,doors:[{room:"entrance",rect:{x:427,y:278,w:199,h:457},label:"Outside"},{room:"kitchen",rect:{x:1040,y:278,w:210,h:457},clip:"polygon(0 0,100% 0,100% 72%,80% 72%,80% 100%,0 100%)"},{room:"office",rect:{x:1467,y:53,w:103,h:888},hinge:"right",clip:"polygon(0 12%,100% 0,100% 100%,0 92%)"},{room:"bedroom",rect:{x:108,y:53,w:107,h:888},clip:"polygon(0 0,100% 12%,100% 92%,0 100%)"}]},
+ kitchen:{width:1672,height:941,doors:[{room:"passage",rect:{x:116,y:183,w:239,h:578},label:"Hall"}],kitchenBoard:{x:535,y:662,w:221,h:102}},
+ office:{width:1672,height:940,doors:[{room:"passage",rect:{x:117,y:162,w:313,h:655},label:"Hall"}],officeScreen:{x:773,y:272,w:555,h:285}}
 };
 export type RoomTransition={from:HouseRoom;to:HouseRoom;step:"preparing"|"opening"|"walking";door?:Door};
 const mobile=()=>typeof window!=="undefined"&&innerWidth<=760;
@@ -77,18 +82,18 @@ function StudyWall({data,profileState,entries,onProfile,onOpen,rect}:{rect:Rect}
  </div>;
 }
 function RoomScreen({entries,rect,controlHost}:{entries:ArchiveEntry[];rect:Rect;controlHost:HTMLDivElement|null}){
- const eligible=useMemo(()=>entries.filter(e=>Boolean(motionSource(e))),[entries]);
- const [key,setKey]=useState("orbis"),[notice,setNotice]=useState("");
- const entry=eligible.find(e=>e.key===key)||eligible[0];
+ const eligible=useMemo(()=>entries.filter(e=>Boolean(screeningSource(e))).sort((a,b)=>Number(Boolean(screeningSource(b)?.recorded))-Number(Boolean(screeningSource(a)?.recorded))),[entries]);
+ const [key,setKey]=useState(""),[notice,setNotice]=useState("");
+ const entry=eligible.find(e=>e.key===key)||eligible.find(e=>e.title.toLowerCase()==="anithix")||eligible[0];
  const empty=useMemo<ArchiveEntry>(()=>({key:"screen",title:"Screen",description:"",kind:"",category:"lab",status:"",accent:"#c7af85"}),[]);
- const preview=useEditorialPreview(entry||empty,Boolean(entry));
+ const clip=entry?screeningSource(entry):undefined;const preview=useEditorialPreview(entry||empty,Boolean(clip),clip?.source);
  const toggle=()=>{if(!entry)return;if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setNotice("Motion previews are disabled by your reduced-motion preference.");return}setNotice("");preview.active?preview.stop():preview.start(true)};
  return <>
   <button style={box(rect)} className={styles.roomScreen} data-house-room-tv data-playing={preview.playing} aria-pressed={preview.active} aria-label={preview.active?"Turn screening room TV off":"Turn screening room TV on"} disabled={!entry} onClick={toggle}>
    <span className={styles.screenStandby}><span aria-hidden="true">⏻</span><strong>{preview.active?"Preparing preview":"Project screening"}</strong><small>{entry?.title||"No preview available"}</small></span>
    <EditorialMotion preview={preview} className={styles.roomVideo}/><span className={styles.screenLed}/>
   </button>
-  {controlHost&&createPortal(<div className={styles.screenControls} aria-label="Screening room controls"><label>Project screening<select value={entry?.key||""} onChange={e=>{preview.stop();setNotice("");setKey(e.target.value)}} aria-label="Choose project motion preview">{eligible.length?eligible.map(e=><option key={e.key} value={e.key}>{e.title}</option>):<option value="">No previews</option>}</select></label><button onClick={toggle} disabled={!entry}>{preview.active?"Turn off":"Play preview"}</button><small>{notice||"Muted editorial motion preview. Not a product demo."}</small></div>,controlHost)}
+  {controlHost&&createPortal(<div className={styles.screenControls} data-camera-ui aria-label="Screening room controls"><label>Project screening<select value={entry?.key||""} onChange={e=>{preview.stop();setNotice("");setKey(e.target.value)}} aria-label="Choose project motion preview">{eligible.length?eligible.map(e=><option key={e.key} value={e.key}>{e.title} ({screeningSource(e)?.recorded?"recorded":"artwork"})</option>):<option value="">No previews</option>}</select></label><button onClick={toggle} disabled={!entry}>{preview.active?"Turn off":"Play preview"}</button><small>{notice||("Muted · "+(clip?.label||"No recording available"))}</small></div>,controlHost)}
  </>;
 }
 function Wardrobe({rect,entries,onOpen,source,width,height,controlHost}:{rect:Rect;entries:ArchiveEntry[];onOpen:StudyProps["onOpen"];source:string;width:number;height:number;controlHost:HTMLDivElement|null}){
@@ -96,37 +101,49 @@ function Wardrobe({rect,entries,onOpen,source,width,height,controlHost}:{rect:Re
  const labs=entries.filter(e=>e.category==="lab");
  return <div className={styles.wardrobe} style={box(rect)} data-wardrobe-open={open} aria-label="Walnut wardrobe">
    <div className={styles.secretInterior} aria-hidden={!open}><span>THE HIDDEN LAB</span><p>Independent experiments</p><div>{labs.map(entry=><button key={entry.key} tabIndex={open?0:-1} aria-label={"Open "+entry.title+" case study"} onClick={e=>onOpen(entry,e.currentTarget)}>{entry.cover&&<img src={open?entry.cover:undefined} alt="" decoding="async" data-orbit-image/>}<strong>{entry.title}</strong><small>{entry.status}</small></button>)}</div><button className={styles.secretClose} tabIndex={open?0:-1} onClick={()=>setOpen(false)}>Close compartment</button></div>
-   {(["left","right"] as const).map((side,i)=>{const leaf=i===0?370:359;const x=i===0?rect.x:rect.x+370;return <button key={side} className={styles.wardrobeLeaf} data-side={side} aria-expanded={open} aria-label={open?"Close hidden compartment":i===0?"Open wardrobe":"Open right wardrobe door"} tabIndex={open?-1:0} onClick={()=>setOpen(v=>!v)} style={{left:i===0?0:370,width:leaf,backgroundImage:`url("${source}")`,backgroundSize:`${width}px ${height}px`,backgroundPosition:`-${x}px -${rect.y}px`}}><span>{open?"":"Look inside"}</span></button>})}{open&&controlHost&&createPortal(<div className={styles.mobileSecret}><span>THE HIDDEN LAB</span>{labs.map(entry=><button key={entry.key} onClick={e=>onOpen(entry,e.currentTarget)}>{entry.title} ↗</button>)}<button onClick={()=>setOpen(false)}>Close compartment</button></div>,controlHost)}
+   {(["left","right"] as const).map((side,i)=>{const leaf=i===0?370:359;const x=i===0?rect.x:rect.x+370;return <button key={side} className={styles.wardrobeLeaf} data-side={side} aria-expanded={open} aria-label={open?"Close hidden compartment":i===0?"Open wardrobe":"Open right wardrobe door"} tabIndex={open?-1:0} onClick={()=>setOpen(v=>!v)} style={{left:i===0?0:370,width:leaf,backgroundImage:`url("${source}")`,backgroundSize:`${width}px ${height}px`,backgroundPosition:`-${x}px -${rect.y}px`}}><span>{open?"":"Look inside"}</span></button>})}{open&&controlHost&&createPortal(<div className={styles.mobileSecret} data-camera-ui><span>THE HIDDEN LAB</span>{labs.map(entry=><button key={entry.key} onClick={e=>onOpen(entry,e.currentTarget)}>{entry.title} ↗</button>)}<button onClick={()=>setOpen(false)}>Close compartment</button></div>,controlHost)}
  </div>;
 }
 export function HouseRoomScene({room,transition,entries,data,profileState,onMove,onProfile,onOpen}:{room:InteriorRoom;transition:RoomTransition|null;onMove:(room:HouseRoom,door?:Door)=>void}&StudyProps){
- const cfg=geometry[room],source=roomImage(room),host=useRef<HTMLDivElement|null>(null),[controlHost,setControlHost]=useState<HTMLDivElement|null>(null),[scale,setScale]=useState(1);
+ const cfg=geometry[room],source=roomImage(room),host=useRef<HTMLDivElement|null>(null),[controlHost,setControlHost]=useState<HTMLDivElement|null>(null),[scale,setScale]=useState(1),[seated,setSeated]=useState(false),[lamp,setLamp]=useState(true),[ac,setAc]=useState(false),[resumeOpen,setResumeOpen]=useState(false),[pcFocused,setPcFocused]=useState(false);
  const active=transition?.from===room?transition:null;const registerHost=useCallback((el:HTMLDivElement|null)=>{host.current=el;setControlHost(el)},[]);
  const door=active?.door||cfg.doors.find(d=>d.room===active?.to);
+ useEffect(()=>{if(active?.step==="preparing"){setSeated(false);setPcFocused(false)}},[active?.step]);
  useLayoutEffect(()=>{const el=host.current;if(!el)return;const measure=()=>setScale(mobile()?Math.min(el.clientWidth/cfg.width*1.20,el.clientHeight/cfg.height*.44):Math.max(el.clientWidth/cfg.width,el.clientHeight/cfg.height));measure();const ro=new ResizeObserver(measure);ro.observe(el);return()=>ro.disconnect()},[cfg.width,cfg.height]);
  const zoom=active?.step==="walking"?(door?Math.max(cfg.width/door.rect.w,cfg.height/door.rect.h)*1.12:1.65):1;
- const cx=door?door.rect.x+door.rect.w/2:cfg.width/2,cy=door?door.rect.y+door.rect.h/2:cfg.height/2;const cameraTransform=active?.step==="walking"?`translate(${cfg.width/2-cx*zoom}px,${cfg.height/2-cy*zoom}px) scale(${zoom})`:"none";
- return <div className={styles.roomScene} data-interior-room={room} ref={registerHost} style={{"--room-photo":`url("${source}")`} as CSSProperties}>
-  <div className={styles.roomPlane} style={{width:cfg.width,height:cfg.height,transform:`translate(-50%,-50%) scale(${scale})`}}>
+ const cx=door?door.rect.x+door.rect.w/2:cfg.width/2,cy=door?door.rect.y+door.rect.h/2:cfg.height/2;const turning=(room==="hall"&&active?.to==="passage")||(room==="passage"&&active?.to==="hall");const cameraTransform=active?.step==="walking"?(turning?`translate(${room==="hall"?-cfg.width*.18:cfg.width*.02}px,-40px) scale(1.13)`:`translate(${cfg.width/2-cx*zoom}px,${cfg.height/2-cy*zoom}px) scale(${zoom})`):pcFocused&&room==="office"?`translate(${cfg.width/2-1050.5*1.48}px,${cfg.height/2-414.5*1.48}px) scale(1.48)`:seated?`translate(-${cfg.width*.025}px,-${cfg.height*.055}px) scale(1.05)`:"none";
+ return <div className={styles.roomScene} data-interior-room={room} data-seated={seated} data-lamp={lamp} data-turning={Boolean(turning&&active?.step==="walking")} ref={registerHost} style={{"--room-photo":`url("${source}")`} as CSSProperties}>
+  <div className={styles.roomPlane} style={{width:cfg.width,height:cfg.height,transform:`translate(-50%,-50%) translate3d(var(--photo-look-x,0px),var(--photo-look-y,0px),0) scale(${scale}) scale(var(--photo-look-zoom,1))`}}>
    <div className={styles.roomWorld} style={{backgroundImage:`url("${source}")`,transform:cameraTransform,transformOrigin:"0 0"}}>
     {cfg.doors.map(d=><div key={d.room} className={styles.door} data-room-door={d.room} data-opening={active?.to===d.room&&active.step!=="preparing"} data-hinge={d.hinge||"left"} style={{...box(d.rect),clipPath:d.clip}}>
        {active?.to===d.room&&active.step!=="preparing"&&<div className={styles.doorPortal} style={{backgroundImage:`url("${roomImage(d.room)}")`}}>{d.room==="gallery"&&entries[0]?.cover&&<div className={styles.portalGallery}><img src={entries[0].cover} alt="" decoding="async"/></div>}</div>}
        <button className={styles.roomLeaf} type="button" aria-label={d.room==="hall"?"Open door to hall":"Open door to "+roomNames[d.room]} disabled={Boolean(transition)} onPointerEnter={e=>{if(e.pointerType==="mouse")void prefetchRoomImage(d.room)}} onFocus={()=>void prefetchRoomImage(d.room)} onClick={()=>onMove(d.room,d)} style={{backgroundImage:`url("${source}")`,backgroundSize:`${cfg.width}px ${cfg.height}px`,backgroundPosition:`-${d.rect.x}px -${d.rect.y}px`}}><span>{d.label||roomNames[d.room]} <i>↗</i></span></button>
     </div>)}
+    {(room==="hall"||room==="passage"||room==="study"||room==="screening")&&<button type="button" className={styles.furniture} data-furniture-seat aria-pressed={seated} aria-label={seated?"Stand up":"Sit down"} onClick={()=>setSeated(v=>!v)} style={box(room==="hall"?{x:706,y:526,w:300,h:165}:room==="passage"?{x:1217,y:575,w:218,h:242}:room==="study"?{x:580,y:817,w:446,h:124}:{x:20,y:851,w:1630,h:90})}><span>{seated?"Stand up":"Sit down"}</span></button>}
+    {room==="hall"&&<button type="button" className={styles.furniture+" "+styles.airConditioner} data-furniture-ac aria-pressed={ac} aria-label={ac?"Switch air conditioner off":"Switch air conditioner on"} style={box({x:758,y:259,w:174,h:55})} onClick={()=>setAc(v=>!v)}><i data-power={ac}/><span>AC · {ac?"On":"Off"}</span></button>}
+    {(room==="bedroom"||room==="passage")&&<><div className={styles.lampShade} data-lit={lamp} style={box(room==="bedroom"?{x:365,y:375,w:318,h:336}:{x:851,y:402,w:200,h:211})}/><button type="button" className={styles.furniture} data-furniture-lamp aria-pressed={lamp} aria-label={lamp?"Switch lamp off":"Switch lamp on"} style={box(room==="bedroom"?{x:499,y:458,w:126,h:180}:{x:915,y:478,w:61,h:92})} onClick={()=>setLamp(v=>!v)}><span>Lamp · {lamp?"On":"Off"}</span></button></>}
+    {room==="study"&&<button type="button" className={styles.furniture} aria-label="Open resume notebook" style={box({x:735,y:714,w:173,h:43})} onClick={()=>setResumeOpen(true)}><span>Résumé notebook</span></button>}
+    {room==="bedroom"&&<HiddenPhone data={data} profileState={profileState} onProfile={onProfile}/>}
+    {room==="office"&&<button type="button" className={styles.furniture} aria-label="Read portfolio resume notebook" style={box({x:1360,y:621,w:130,h:42})} onClick={()=>setResumeOpen(true)}><span>Résumé notebook</span></button>}
+    {room==="office"&&cfg.officeScreen&&<OfficePC data={data} profileState={profileState} entries={entries} rect={cfg.officeScreen} onProfile={onProfile} onOpen={onOpen} onResume={()=>setResumeOpen(true)} onPower={setPcFocused}/>}
     {room==="study"&&cfg.wall&&<StudyWall rect={cfg.wall} data={data} profileState={profileState} entries={entries} onProfile={onProfile} onOpen={onOpen}/>}
     {room==="screening"&&cfg.screen&&<RoomScreen entries={entries} rect={cfg.screen} controlHost={controlHost}/>}
+    {room==="kitchen"&&cfg.kitchenBoard&&<KitchenWorkbench entries={entries} rect={cfg.kitchenBoard} controlHost={controlHost} onOpen={onOpen}/>}
     {room==="bedroom"&&cfg.wardrobe&&<Wardrobe rect={cfg.wardrobe} entries={entries} onOpen={onOpen} source={source} width={cfg.width} height={cfg.height} controlHost={controlHost}/>}
    </div>
   </div>
+  {resumeOpen&&<ResumeNotebook data={data} profileState={profileState} entries={entries} onClose={()=>setResumeOpen(false)}/>}
   <div className={styles.roomVignette}/>
-  <div className={styles.mobileDoorList}>{cfg.doors.map(d=><button key={d.room} disabled={Boolean(transition)} onClick={()=>onMove(d.room,d)}>{roomNames[d.room]} ↗</button>)}{room==="study"&&<button onClick={e=>onProfile("experience",e.currentTarget)}>Experience & skills ↗</button>}</div>
+  {(room==="hall"||room==="passage")&&<button type="button" className={styles.turnAround} data-camera-ui data-hall-turn aria-label={room==="hall"?"Turn around toward kitchen":"Turn around toward main hall"} disabled={Boolean(transition)} onClick={()=>onMove(room==="hall"?"passage":"hall")}>↻ <span>{room==="hall"?"Turn around · Kitchen":"Turn around · Main hall"}</span></button>}
+  {seated&&<button type="button" className={styles.standControl} data-camera-ui onClick={()=>setSeated(false)}>Stand up ↑</button>}
+  <div className={styles.mobileDoorList} data-camera-ui>{cfg.doors.map(d=><button key={d.room} disabled={Boolean(transition)} onClick={()=>onMove(d.room,d)}>{roomNames[d.room]} ↗</button>)}{room==="study"&&<button onClick={e=>onProfile("experience",e.currentTarget)}>Experience & skills ↗</button>}</div>
  </div>;
 }
 export function HouseMap({room,disabled,onMove}:{room:HouseRoom;disabled:boolean;onMove:(room:HouseRoom)=>void}){
  const [open,setOpen]=useState(false);
  useEffect(()=>setOpen(false),[room]);
- return <div className={styles.mapWrap}>
-  {open&&<nav className={styles.floorPlan} aria-label="House floor plan"><span>THE HOUSE / FLOOR PLAN</span><div className={styles.mapRooms}>{(["gallery","study","hall","screening","bedroom","entrance"] as HouseRoom[]).map(r=><button key={r} data-map-room={r} aria-current={room===r?"location":undefined} disabled={disabled} onClick={()=>{setOpen(false);onMove(r)}}><small>{r===room?"YOU ARE HERE":"VISIT"}</small>{roomNames[r]}</button>)}</div></nav>}
+ return <div className={styles.mapWrap} data-camera-ui>
+  {open&&<nav className={styles.floorPlan} aria-label="House floor plan"><span>THE HOUSE / FLOOR PLAN</span><div className={styles.mapRooms}>{(["gallery","study","hall","screening","bedroom","passage","kitchen","office","entrance"] as HouseRoom[]).map(r=><button key={r} data-map-room={r} aria-current={room===r?"location":undefined} disabled={disabled} onClick={()=>{setOpen(false);onMove(r)}}><small>{r===room?"YOU ARE HERE":"VISIT"}</small>{roomNames[r]}</button>)}</div></nav>}
   <button className={styles.mapToggle} aria-expanded={open} aria-label="House floor plan" onClick={()=>setOpen(v=>!v)}>⌘ <span>Rooms</span></button>
  </div>;
 }
