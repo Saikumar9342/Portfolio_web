@@ -266,3 +266,32 @@
 @media(prefers-reduced-motion:reduce){.root .dialog[data-house-case=true] .caseWorkspace::after{animation:none}}
 .root .dialog[data-house-case=true] .dialogInner{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .root .dialog[data-house-case=true] .dialogTop{background:transparent!important}
+/* Reading desk: keep the complete folio and its pager on the physical tabletop. */
+.root .dialog[data-house-case=true]{scrollbar-width:thin;scrollbar-color:#947650 #38291d}
+.root .dialog[data-house-case=true] .caseBody{scrollbar-width:thin;scrollbar-color:#b39a73 #ead8b5}
+.root .dialog[data-house-case=true] .caseBody::-webkit-scrollbar,.root .dialog[data-house-case=true]::-webkit-scrollbar{width:6px}
+.root .dialog[data-house-case=true] .caseBody::-webkit-scrollbar-thumb,.root .dialog[data-house-case=true]::-webkit-scrollbar-thumb{background:#a68a62;border-radius:8px}
+@media(min-width:761px){
+ .root .dialog[data-house-case=true]{overflow:hidden;display:grid;place-items:center}
+ .root .dialog[data-house-case=true]:not([open]){display:none}
+ .root .dialog[data-house-case=true] .dialogInner{width:min(74vw,1160px);height:min(88dvh,795px);min-height:0;padding:0!important;display:flex;flex-direction:column;gap:10px}
+ .root .dialog[data-house-case=true] .dialogTop{position:relative;flex:none;padding:0 0 3px!important}
+ .root .dialog[data-house-case=true] .caseWorkspace{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);padding:clamp(16px,2vw,28px) clamp(23px,2.7vw,42px)}
+ .root .dialog[data-house-case=true] .caseHeading{margin:0 0 17px;padding-bottom:14px}
+ .root .dialog[data-house-case=true] .caseTitle h2{font-size:clamp(29px,3.2vw,51px);line-height:1.02}
+ .root .dialog[data-house-case=true] .caseGrid{min-height:0;grid-template-columns:1.12fr 1fr;gap:clamp(25px,4vw,62px);align-items:stretch}
+ .root .dialog[data-house-case=true] .caseVisual{min-width:0;display:flex;flex-direction:column;min-height:0;align-self:start;max-height:100%}
+ .root .dialog[data-house-case=true] .caseArt{height:auto;aspect-ratio:4/3;max-height:calc(100dvh - 325px);min-height:0;flex:0 1 auto}
+ .root .dialog[data-house-case=true] .caseBody{min-height:0;margin:0;max-height:100%!important;overflow:auto!important;overscroll-behavior:contain;padding:0 11px 4px 0}
+ .root .dialog[data-house-case=true] .caseBody section{padding-bottom:10px}
+ .root .dialog[data-house-case=true] .caseBody p{font-size:15px;line-height:1.46}
+ .root .dialog[data-house-case=true] .caseBody p.caseLead{font-size:clamp(18px,1.55vw,22px)}
+ .root .dialog[data-house-case=true] .casePager{flex:none;margin-top:0;min-height:65px;padding:5px 15px!important}
+ .root .dialog[data-house-case=true] .casePager button{min-height:48px}
+ .root .dialog[data-house-case=true] .casePager img{height:42px;width:69px}
+}
+@media(max-width:760px){
+ .root .dialog[data-house-case=true] .dialogInner{width:calc(100% - 28px);margin:0 auto}
+ .root .dialog[data-house-case=true] .caseArt{aspect-ratio:4/3;height:auto;min-height:0}
+ .root .dialog[data-house-case=true] .casePager{position:sticky;bottom:8px;z-index:8}
+}

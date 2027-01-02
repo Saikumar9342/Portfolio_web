@@ -24,7 +24,7 @@ function PhoneView({data,profileState,onClose,onProfile}:{data:PortfolioContent;
 export function HiddenPhone({data,profileState,onProfile}:{data:PortfolioContent;profileState:HouseProfileState;onProfile:(sheet:ProfileSheet,el:HTMLElement)=>void}){
  const [open,setOpen]=useState(false),[lift,setLift]=useState(false);
  return <><div className={styles.nightstand} data-drawer-open={open}>{open&&<div className={styles.drawerInterior}><button type="button" className={styles.hiddenPhone} aria-label="Pick up hidden phone" onClick={()=>setLift(true)}><i/><span>SK</span></button></div>}
-  <button type="button" className={styles.drawerFront} aria-expanded={open} aria-label={open?"Close nightstand drawer":"Open nightstand drawer"} onClick={()=>setOpen(v=>!v)}><span>{open?"Close drawer":"Open drawer"}</span></button></div>{lift&&<PhoneView data={data} profileState={profileState} onClose={()=>setLift(false)} onProfile={onProfile}/>}</>;
+  <button type="button" className={styles.drawerFront} aria-expanded={open} aria-label={open?"Close nightstand drawer":"Open nightstand drawer"} onClick={()=>setOpen(v=>!v)}><span>{open?"Close drawer":"Look inside"}</span></button></div>{lift&&<PhoneView data={data} profileState={profileState} onClose={()=>setLift(false)} onProfile={onProfile}/>}</>;
 }
 export function ResumeNotebook({data,profileState,entries,onClose}:{data:PortfolioContent;profileState:HouseProfileState;entries:ArchiveEntry[];onClose:()=>void}){
  const ref=useModal(),ready=profileState==="ready",email=publicEmail(data,profileState);

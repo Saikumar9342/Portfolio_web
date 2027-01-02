@@ -75,3 +75,9 @@
 .pcPagination{display:flex;align-items:center;justify-content:space-between;background:#d6c7a5;border-top:1px solid #a69771;padding:4px 8px;color:#4e3c26;font:9px Consolas,monospace;flex:none}
 .pcPagination button{font-size:10px!important;color:#4e3c26!important;padding:2px 4px!important}
 .pcPagination button:disabled{opacity:.4}
+/* Small brass-handle glint: an object invitation, not a persistent UI label. */
+.nightstand[data-drawer-open=false] .drawerFront::before{content:"";position:absolute;left:50%;top:48%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);background:#eed3a3b8;box-shadow:0 0 14px 5px #ffe5b175;opacity:0;pointer-events:none;animation:drawerInvitation 3.1s ease-out .7s 1}
+@keyframes drawerInvitation{0%,100%{opacity:0;scale:.72}22%,62%{opacity:.9;scale:1.12}}
+.nightstand[data-drawer-open=false] .drawerFront:hover::before,.nightstand[data-drawer-open=false] .drawerFront:focus-visible::before{opacity:.8}
+@media(max-width:760px){.nightstand[data-drawer-open=false] .drawerFront::after{content:"";position:absolute;inset:-25px;cursor:pointer}.nightstand[data-drawer-open=false] .drawerFront::before{width:30px;height:30px;box-shadow:0 0 22px 8px #ffe5b175}}
+@media(prefers-reduced-motion:reduce){.nightstand[data-drawer-open=false] .drawerFront::before{animation:none;opacity:.7}}
