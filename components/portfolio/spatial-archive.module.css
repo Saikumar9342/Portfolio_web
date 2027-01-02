@@ -68,3 +68,25 @@
 .dataNotice{font:11px/1.45 Arial,Helvetica,sans-serif!important;color:#54654b!important;padding-top:6px}
 .mobileDataNotice{display:none}
 .listMode .mobileDataNotice{display:block;font:12px/1.5 Arial,Helvetica,sans-serif;color:#425b3d;grid-column:1/-1;margin:-15px 0 0}
+/* Cinematic scene-first entrance; the verified spatial canvas remains a secondary view. */
+.exhibitionMode{display:block;min-height:100svh;background:#101710;color:#f4f0e5}
+.exhibitionMode .header{position:sticky;top:0;background:#101710;color:#f4f0e5;border-bottom:1px solid #a2b09735;z-index:7;padding-top:13px;padding-bottom:13px;min-height:64px}
+.exhibitionMode .brand{background:#e7e5d9;color:#263526}
+.exhibitionMode .headerCenter{color:#d4dcba}.exhibitionMode .headerNav button,.exhibitionMode .headerNav a{color:#f0eee5}
+.exhibitionMode .headerNav button:hover{color:#d0a36d}.exhibitionMode .contactButton{background:#e5e5d9!important;color:#233523!important;border-color:#e5e5d9!important}
+.exhibitNav{border-bottom:1px solid currentColor!important;color:#9c4328;font-weight:650!important}.exhibitionMode .exhibitNav{color:#d7b67b!important}
+.exhibitionMode .dialog{color:#263a23}
+@media(max-width:760px){.exhibitionMode .header{padding:9px 12px;flex-wrap:wrap;gap:3px 10px;min-height:64px}.exhibitionMode .headerNav,.headerNav{gap:10px;font-size:11px}.exhibitionMode .headerNav button{min-height:32px}.headerNav .exhibitNav{display:inline-block!important}.exhibitionMode .headerNav button:nth-child(2){display:inline-block}.exhibitionMode .wordmark{font-size:16px!important}.exhibitionMode .contactButton{padding:4px 8px!important}}
+@media(max-width:370px){.headerNav{width:100%;justify-content:space-between}}
+/* Only Sai's archive owns these scenes. Do not blur or transform the full-height
+   exhibition using the shared page-transition wrapper; chapter motion is local. */
+:global(div):has(>.root){filter:none!important;transform:none!important;opacity:1!important}
+.motionVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .22s ease-out;z-index:1}
+.motionVideo[data-playing=true]{opacity:1}
+.pictureShade,.imageNo,.openArrow{z-index:2}
+.picture[data-motion-fallback=true]>img,.caseArt[data-motion-fallback=true]>img{animation:editorial-pan 3.8s ease-in-out infinite!important}
+@keyframes editorial-pan{0%,100%{transform:scale(1.02) translate3d(0,0,0)}50%{transform:scale(1.15) translate3d(-1.5%,1.4%,0)}}
+.caseArt figcaption,.casePreview{z-index:2}
+.casePreview{position:absolute;right:10px;bottom:11px;background:#142519dc!important;color:#fff!important;padding:8px 11px!important;border-radius:4px;border:1px solid #f2f2e48a!important;font-size:11px!important;min-height:36px}
+.caseArt:has(.casePreview) figcaption{right:10px;bottom:56px;width:max-content;max-width:calc(100% - 20px)}
+@media(prefers-reduced-motion:reduce){.motionVideo,.casePreview{display:none!important}.picture[data-motion-fallback=true]>img,.caseArt[data-motion-fallback=true]>img{animation:none!important}}
