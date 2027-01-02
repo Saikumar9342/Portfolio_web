@@ -8,19 +8,19 @@ import styles from "./orbit-archive.module.css";
 
 type Props={entries:ArchiveEntry[];projectsState:"loading"|"ready"|"unavailable";onOpen:(entry:ArchiveEntry,el:HTMLButtonElement)=>void;dock:HTMLElement|null;};
 const poses=[
- {x:-68,y:0,z:105,s:1.15,ry:-5,rx:0},
- {x:330,y:-182,z:15,s:.94,ry:-13,rx:5},
- {x:-395,y:142,z:-24,s:.91,ry:13,rx:-4},
- {x:-355,y:-203,z:-48,s:.9,ry:11,rx:5},
- {x:385,y:118,z:-48,s:.9,ry:-12,rx:-4},
- {x:95,y:265,z:-110,s:.83,ry:2,rx:-7},
- {x:690,y:-30,z:-130,s:.70,ry:-12,rx:3},
- {x:-645,y:-86,z:-180,s:.73,ry:14,rx:-2},
- {x:12,y:-286,z:-155,s:.76,ry:-3,rx:8},
- {x:-185,y:305,z:-225,s:.72,ry:11,rx:-7},
- {x:420,y:310,z:-235,s:.72,ry:-12,rx:-7},
- {x:710,y:-280,z:-130,s:.68,ry:-15,rx:5},
-] as const;
+// Logical 1600 x 720 contact-sheet geometry; physical sizes compensate for depth.
+ {x:-14,y:-1,z:90,s:1.36,ry:-2,rx:0},
+ {x:355,y:-194,z:-20,s:.89,ry:-7,rx:2},
+ {x:-412,y:48,z:-45,s:.81,ry:7,rx:-2},
+ {x:-375,y:-227,z:-80,s:.76,ry:6,rx:3},
+ {x:395,y:65,z:-45,s:.92,ry:-6,rx:-1},
+ {x:54,y:272,z:-95,s:.82,ry:2,rx:-2},
+ {x:690,y:-80,z:-80,s:.61,ry:-7,rx:2},
+ {x:-674,y:-45,z:-110,s:.64,ry:8,rx:2},
+ {x:-65,y:-259,z:-110,s:.70,ry:-2,rx:4},
+ {x:-395,y:261,z:-130,s:.77,ry:4,rx:-3},
+ {x:452,y:282,z:-115,s:.70,ry:-4,rx:-3},
+ {x:690,y:-255,z:-120,s:.67,ry:-7,rx:3},] as const;
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
 const lerp=(a:number,b:number,t:number)=>a+(b-a)*t;
 const pad=(n:number)=>String(n).padStart(2,"0");
@@ -30,7 +30,7 @@ function OrbitPlane({entry,index,onOpen}:{entry:ArchiveEntry;index:number;onOpen
  const preview=useEditorialPreview(entry);
  const [broken,setBroken]=useState(false);
  useEffect(()=>setBroken(false),[entry.cover]);
- return <button id={"orbit-"+entry.key} type="button" className={styles.plane} data-orbit-plane={entry.key} data-orbit-index={index} data-motion-fallback={preview.active&&!preview.source?"true":undefined}
+ return <button id={"orbit-"+entry.key} type="button" className={styles.plane} data-orbit-plane={entry.key} data-orbit-index={index} data-featured={index===0?"true":undefined} data-motion-fallback={preview.active&&!preview.source?"true":undefined}
   aria-label={"Open "+entry.title+" case study"} onPointerEnter={e=>{if(e.pointerType==="mouse"&&!broken)preview.start()}} onPointerLeave={preview.stop}
   onFocus={e=>{if(e.currentTarget.matches(":focus-visible")&&!broken)preview.start()}} onBlur={preview.stop} onPointerDown={preview.stop}
   onClick={e=>{preview.stop();onOpen(entry,e.currentTarget)}}>
@@ -46,7 +46,7 @@ export function OrbitArchive({entries,projectsState,onOpen,dock}:Props){
  const current=active>0?entries[active-1]:null;
  const paint=()=>{
    const v=viewport.current,s=stage.current;if(!v||!s)return;
-   const w=v.clientWidth,h=v.clientHeight,scale=w<=760?Math.min(w/1050,h/700):Math.min(w/1550,h/735,1.35),wide=w<=760?scale:Math.min(w/1500,1.40);
+   const w=v.clientWidth,h=v.clientHeight,scale=w<=760?Math.min(w/1050,h/700):Math.min(w/1600,h/720,1.35),wide=scale;
    const pos=progress.current,blend=clamp(pos,0,1),smooth=blend*blend*(3-2*blend);
    s.style.setProperty("--progress",String(pos/Math.max(1,entriesRef.current.length)));s.dataset.depth=pos.toFixed(2);
    const idx=clamp(Math.round(pos),0,entriesRef.current.length);
@@ -57,7 +57,7 @@ export function OrbitArchive({entries,projectsState,onOpen,dock}:Props){
      const rx=side*(235+Math.min(dist,4)*42)*curve,ry=((i%3)-1)*145*curve,rz=clamp(105-d*245,-1550,600);
      const x=lerp(o.x,rx,smooth)*wide+look.current.x*lerp(.35,clamp((rz+850)/1300,.1,1),smooth);
      const y=lerp(o.y,ry,smooth)*scale+look.current.y*.48;
-     const z=lerp(o.z,rz,smooth),sz=lerp(o.s,1.05+.58*Math.exp(-d*d*1.9),smooth);
+     const z=lerp(o.z,rz,smooth),sz=lerp(o.s,1.05+.58*Math.exp(-d*d*1.9),smooth)*(w<=760?1:scale)*(1150-z)/1150;
      const yaw=lerp(o.ry,-side*15*curve,smooth),pitch=lerp(o.rx,4*curve,smooth);
      const depthOpacity=d<0?clamp(1+d*1.38,0,1):clamp(1-dist*.11,.15,1),opacity=lerp(1,depthOpacity,smooth);
      el.style.transform=`translate3d(calc(-50% + ${x.toFixed(2)}px),calc(-50% + ${y.toFixed(2)}px),${z.toFixed(2)}px) rotateY(${yaw.toFixed(2)}deg) rotateX(${pitch.toFixed(2)}deg) scale(${sz.toFixed(4)})`;
@@ -86,9 +86,9 @@ export function OrbitArchive({entries,projectsState,onOpen,dock}:Props){
     <div className={styles.atmosphere} aria-hidden="true"/><div className={styles.diagram} aria-hidden="true"><svg viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="orbit-fade"><stop stopColor="#d9e2ce" stopOpacity=".32"/><stop offset="1" stopColor="#d9e2ce" stopOpacity=".04"/></radialGradient></defs><ellipse cx="500" cy="360" rx="440" ry="244" fill="none" stroke="url(#orbit-fade)" transform="rotate(-20 500 360)"/><ellipse cx="500" cy="360" rx="414" ry="252" fill="none" stroke="url(#orbit-fade)" transform="rotate(28 500 360)"/><circle cx="500" cy="360" r="306" fill="none" stroke="#a7b3a116" strokeDasharray="3 12"/><path d="M500 32v656M45 360h910" stroke="#b4bca91d" strokeDasharray="3 12"/><path d="M485 360h30M500 345v30" stroke="#d3d9bd88"/><circle cx="500" cy="360" r="7" stroke="#d3d9bd99" fill="none"/><text x="522" y="344">ORIGIN / 00</text><text x="80" y="382">X</text><text x="512" y="63">Y</text><text x="840" y="612">Z / DEPTH</text></svg></div>
     <div className={styles.space} ref={stage} data-orbit-stage data-depth="0.00">{entries.map((entry,index)=><OrbitPlane key={entry.key} entry={entry} index={index} onOpen={open}/>)}</div>
    </div>
-   <aside className={styles.microlabel} aria-live="polite" data-orbit-focus>
-    {current?<><span className={styles.eyebrow}><i/>{pad(active)} / {pad(entries.length)} · {current.status}</span><h2>{current.title}</h2><span className={styles.microKind}>{current.kind}</span><p className={styles.microDescription}>{current.description}</p>{current.role&&<span className={styles.microRole}>{current.role}</span>}<button type="button" className={styles.microOpen} data-orbit-open-key={current.key} onClick={e=>open(current,e.currentTarget)}>Explore project <span aria-hidden="true">↗</span></button></>:<><span className={styles.eyebrow}><i/>{projectsState==="ready"?pad(entries.length)+" selected works":projectsState==="loading"?"Connecting published work":"Editorial selection"}</span><h1>Sai Kumar<span>.</span></h1><span className={styles.microKind}>Software &amp; product engineer</span></>}
-   </aside>
+   <aside className={styles.microlabel} aria-live="polite" data-orbit-focus data-focused={current?"true":undefined}>
+    {current?<><span className={styles.eyebrow}><i/>{pad(active)} / {pad(entries.length)} · {current.status}</span><h2>{current.title}</h2><span className={styles.microKind}>{current.kind}</span><p className={styles.microDescription}>{current.description}</p>{current.role&&<span className={styles.microRole}>{current.role}</span>}<button type="button" className={styles.microOpen} data-orbit-open-key={current.key} onClick={e=>open(current,e.currentTarget)}>Explore project <span aria-hidden="true">↗</span></button></>:<><span className={styles.eyebrow}><i/>{projectsState==="ready"?pad(entries.length)+" selected works":projectsState==="loading"?"Connecting published work":"Editorial selection"}</span><h1>Sai Kumar<span>.</span></h1><span className={styles.microKind}>Software &amp; product engineer</span><span className={styles.archiveByline}>Web / Mobile / Systems / AI</span></>}
+   </aside><div className={styles.archiveHint} aria-hidden="true"><strong>{active?"In the archive":"Work in Orbit"}</strong>{active?"Scroll to the next work":"Scroll or drag to explore"}<br/>Hover to preview motion</div>
    {dock&&createPortal(<div className={styles.travel} aria-label="Project navigation"><output aria-live="polite">{active?pad(active)+" / "+pad(entries.length):pad(entries.length)+" works"}</output><button type="button" className={styles.origin} data-orbit-origin onClick={()=>navigate(0)}>Overview</button></div>,dock)}
 
  </section>

@@ -199,3 +199,47 @@
 @media(max-width:1100px){.dockProfile{gap:11px}.dockNav{gap:14px}.dialog[data-project-case=true] .dialogInner{padding-left:23px;padding-right:23px}.caseGrid{gap:20px}}
 @media(max-width:760px){.portfolioDock{grid-template-columns:auto 1fr auto;grid-template-areas:'brand controls nav';min-height:52px;padding:7px 14px;gap:12px}.dockBrand strong{display:block;font-size:14px}.dockProfile{display:none}.dockControls{min-height:0}.dockCount{font-size:10px;display:block!important}.dockMenu summary{min-height:35px}.dockMenu>div{max-height:66vh}.dialog[data-project-case=true]{width:calc(100vw - 16px);max-height:calc(100svh - 16px);border-radius:12px!important}.dialog[data-project-case=true] .dialogInner{max-height:calc(100svh - 18px);padding:0 15px 18px;border-radius:11px}.caseHeading{align-items:flex-start;flex-direction:column;gap:9px;margin-bottom:15px}.caseWorkspace{padding-top:18px}.dialog[data-project-case=true] .caseTitle h2{font-size:36px}.dialog[data-project-case=true] .caseTitle>img{width:35px;height:35px}.caseGrid{display:flex;flex-direction:column;gap:18px}.caseVisual{width:100%}.dialog[data-project-case=true] .caseArt{aspect-ratio:1.56}.dialog[data-project-case=true] .caseBody{max-height:none;overflow:visible}.dialog[data-project-case=true] .casePager strong{font-size:14px}.dialog[data-project-case=true] .casePager{gap:8px}.dialog[data-project-case=true] .casePager button{padding:9px 8px}.exhibitionMode .dockControls{min-height:0}.exhibitionMode .dockControls>div{max-width:29vw;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.dialog[data-project-case=true]::backdrop,.dialog[data-project-case=true] .dialogInner,.caseHeading,.caseVisualFoot,.caseBody,.casePager{animation:none!important}}
+
+/* Cutting Room: printed folio, not a dashboard. Reversible photo FLIP remains unmodified. */
+.dialog[data-project-case=true]{background:#eae5d9!important;color:#272822!important;border-color:#c6bba6!important;border-radius:9px!important;box-shadow:0 30px 100px #0008}
+.dialog[data-project-case=true] .dialogInner{background:linear-gradient(120deg,#f6f2e9,#eae5d9)!important;color:#292a24;border-radius:8px;padding:0 34px 22px}
+.dialog[data-project-case=true] .dialogTop{background:#f0ece3f5!important;border-color:#302e2630!important;color:#292a24}
+.dialog[data-project-case=true] .dialogTop>span{color:#625e52}
+.dialog[data-project-case=true] .back{color:#2d3026!important;border-color:#817c6b75!important}
+.caseHeading{margin-bottom:20px;align-items:end}
+.dialog[data-project-case=true] .caseTitle h2{color:#252720;font-size:clamp(34px,4.5vw,66px);font-weight:640;letter-spacing:-.065em}
+.dialog[data-project-case=true] .caseTitle>img{border-radius:7px;width:48px;height:48px}
+.dialog[data-project-case=true] .caseKicker{color:#656255;font-size:10px;letter-spacing:.13em}
+.caseStatus{color:#585348;border:0;border-radius:0;padding:0 0 6px;background:none}
+.caseStatus i{border:1px solid #38382c45;border-radius:0;width:8px;height:8px}
+.caseGrid{grid-template-columns:1.25fr 1fr;gap:34px}
+.dialog[data-project-case=true] .caseArt{background:#d2cdbf;border:0;border-radius:4px;box-shadow:0 3px 12px #29251c25}
+.caseVisualFoot{color:#666052;font:10px/1.5 var(--mono);letter-spacing:.06em}
+.dialog[data-project-case=true] .caseBody{gap:13px;max-height:min(51vh,500px);padding-top:3px}
+.dialog[data-project-case=true] .caseBody section{border-color:#645f4830;padding-bottom:12px}
+.dialog[data-project-case=true] .caseBody p{font-size:15px;line-height:1.5;color:#514e44}
+.dialog[data-project-case=true] .caseBody p.caseLead{color:#252720;font-size:clamp(20px,2.1vw,30px);line-height:1.18;font-weight:530;letter-spacing:-.045em}
+.dialog[data-project-case=true] .tech li{color:#3d3c32;border-color:#8b826d68}
+.dialog[data-project-case=true] .caseLinks a,.dialog[data-project-case=true] .copyCaseLink{color:#41372e!important;border-color:#776344!important}
+.dialog[data-project-case=true] .caseBody details{color:#524e42}
+.dialog[data-project-case=true] .casePager{border-color:#8b826d50;gap:18px;margin-top:17px;padding-top:12px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.dialog[data-project-case=true] .casePager button{background:transparent!important;display:flex;align-items:center;gap:12px;text-align:left;color:#2c2c24!important;border:0!important;padding:2px 0;min-height:54px}
+.dialog[data-project-case=true] .casePager button:last-child{flex-direction:row-reverse;text-align:right}
+.dialog[data-project-case=true] .casePager button:disabled{visibility:hidden}
+.dialog[data-project-case=true] .casePager button img{width:84px;height:52px;object-fit:cover;border-radius:3px;flex:none;transition:transform .2s}
+.dialog[data-project-case=true] .casePager button:hover img{transform:scale(1.06)}
+.dialog[data-project-case=true] .casePager button span{min-width:0}
+.dialog[data-project-case=true] .casePager small,.dialog[data-project-case=true] .casePager>span{color:#6a6557}
+.dialog[data-project-case=true] .casePager strong{font-size:15px;line-height:1.2}
+@media(max-width:760px){.dialog[data-project-case=true] .dialogInner{padding:0 17px 18px}.caseHeading{align-items:start;gap:6px}.dialog[data-project-case=true] .caseTitle h2{font-size:39px}.dialog[data-project-case=true] .caseTitle>img{width:37px;height:37px}.caseGrid{display:flex;gap:18px}.dialog[data-project-case=true] .caseBody{max-height:none;overflow:visible}.dialog[data-project-case=true] .casePager button img{width:50px;height:38px}.dialog[data-project-case=true] .casePager button{gap:6px;min-height:44px}.dialog[data-project-case=true] .casePager strong{font-size:12px}.listMode .identity{height:auto!important;padding-top:24px!important;padding-bottom:12px!important;gap:0}.listMode .identity h1{font-size:clamp(48px,14vw,62px);line-height:.88;margin:12px 0 14px!important}.listMode .identity h1 br{display:none}.listMode .identity h1 br:after{content:" "}.listMode .identity h1{word-spacing:-.03em}.listMode .identity h2{font-size:19px;margin-bottom:6px!important}.listMode .identity p{font-size:13px;line-height:1.45}.listMode .identityFoot{margin-top:9px}.listMode .identityFoot button{min-height:30px}}
+@media(prefers-reduced-motion:reduce){.dialog[data-project-case=true] .casePager button img{transition:none}}
+/* Both the dark Orbit/Film host and the light Cards host use the same paper ink. */
+.root .dialog[data-project-case=true] .dialogTop>span{color:#625e52}
+.root .dialog[data-project-case=true] .caseTitle h2,.root .dialog[data-project-case=true] .caseBody h3{color:#252720}
+.root .dialog[data-project-case=true] .caseBody p{color:#514e44}
+.root .dialog[data-project-case=true] .caseBody p.caseLead{color:#252720}
+.root .dialog[data-project-case=true] .caseBody details{color:#524e42}
+.root .dialog[data-project-case=true] .copyCaseLink{color:#41372e!important;border-color:#776344!important}
+.root .dialog[data-project-case=true] .casePager button{background:transparent!important;color:#2c2c24!important;border:0!important}
+.root .dialog[data-project-case=true] .casePager small,.root .dialog[data-project-case=true] .casePager>span{color:#6a6557}
+.root .dialog[data-project-case=true] .tech li{color:#3d3c32;border-color:#8b826d68}
