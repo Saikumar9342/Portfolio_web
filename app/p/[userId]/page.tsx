@@ -7,13 +7,14 @@ import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { NotFoundScreen } from "@/components/ui/NotFoundScreen";
 import { useParams } from "next/navigation";
 import { PortfolioContent } from "@/components/portfolio/portfolio-content";
+import orbitStyles from "@/components/portfolio/orbit-archive.module.css";
 
 // Scope the approved appearance to the exact existing owner profile. This value
 // already exists in the domain-routing fail-safe; it is not a credential.
 const SAI_PORTFOLIO_UID = "W8ScjbrMSuXBaQm5IWCQ5E6bAsk2";
 const SpatialArchive = dynamic(() => import("@/components/portfolio/spatial-archive").then(m => m.SpatialArchive), {ssr:false, loading:()=> <ArchiveLoading/>});
 /* eslint-disable @next/next/no-img-element -- optimized local editorial WebP is intentionally eligible for immediate browser discovery. */
-function ArchiveLoading(){return <main role="status" aria-live="polite" style={{background:"#f4f1e8",color:"#273525",minHeight:"100svh",padding:"clamp(20px,5vw,72px)",fontFamily:"Arial,Helvetica,sans-serif",display:"grid",alignContent:"center",gap:24}}><span style={{fontSize:13,letterSpacing:".08em",textTransform:"uppercase"}}>Sai Kumar / Selected work</span><div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:28}}><div style={{flex:"1 1 280px"}}><h1 style={{fontSize:"clamp(72px,10vw,144px)",lineHeight:".86",letterSpacing:"-.075em",fontWeight:700,margin:"0 0 24px"}}>Sai<br/>Kumar<span style={{color:"#a74729"}}>.</span></h1><p style={{fontSize:22,margin:"0 0 12px"}}>Software &amp; product engineer.</p><p style={{fontSize:13,margin:0}}>Preparing selected work and connecting the live portfolio.</p></div><div style={{flex:"1 1 280px",overflow:"hidden",borderRadius:10,border:"1px solid #cecfc0",background:"#fbf9f1",boxShadow:"0 12px 28px #27352513"}}><img src="/spatial-archive/v18-art/orbis.webp" alt="Orbis original editorial concept artwork" fetchPriority="high" decoding="async" style={{display:"block",width:"100%",aspectRatio:"1.6",objectFit:"cover"}}/><div style={{padding:"12px 16px",fontSize:18,fontWeight:650}}>Orbis <span style={{fontSize:12,fontWeight:400,color:"#4b6045"}}> / Selected work</span></div></div></div></main>}
+function ArchiveLoading(){return <main className={orbitStyles.loading} role="status" aria-live="polite"><span style={{font:"11px ui-monospace,monospace",textTransform:"uppercase",letterSpacing:".09em"}}>Sai Kumar / Selected work</span><h1>Work in<br/>orbit<span>.</span></h1><p>Software &amp; product engineer.<br/>Preparing selected work and connecting the live portfolio.</p><div className={orbitStyles.loadingArt}><img src="/spatial-archive/v18-art/orbis.webp" alt="Orbis original editorial concept artwork" fetchPriority="high" decoding="async"/><img src="/spatial-archive/v18-art/studio.webp" alt="Anithix Studio original editorial concept artwork" loading="lazy" decoding="async"/></div></main>}
 
 
 export default function UserPortfolio() {
