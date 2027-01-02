@@ -4,6 +4,7 @@ import type {HouseRoom,RoomTransition} from "./house-rooms";
 import {prefetchRoomImage,roomNames} from "./house-rooms";
 import styles from "./house-panorama.module.css";
 import {LocalClock} from "./house-objects";
+import {useHouseSound} from "./house-sound";
 
 const IMAGE="/spatial-archive/house/hall-panorama.webp";
 const DEG=Math.PI/180;
@@ -68,6 +69,7 @@ export function projectSpot(u:number,v:number,view:View,width:number,height:numb
  return {x:(sx+1)*width/2,y:(1-sy2)*height/2};
 }
 export function PanoramaHall({room,transition,onMove,onFallback,onResume}:{room:"hall"|"passage";transition:RoomTransition|null;onMove:(room:HouseRoom)=>void;onFallback:()=>void;onResume:()=>void}){
+ const sound=useHouseSound();
  const host=useRef<HTMLDivElement>(null),canvas=useRef<HTMLCanvasElement>(null),buttons=useRef(new Map<string,HTMLButtonElement>()),renderer=useRef<Renderer|null>(null),latest=useRef<View>({yaw:panoramaHeading(room),pitch:0}),zoom=useRef(1),fallback=useRef(onFallback),[loaded,setLoaded]=useState(false),[seated,setSeated]=useState(false),[ac,setAc]=useState(false),[lamp,setLamp]=useState(true),[clockHint,setClockHint]=useState(false);
  fallback.current=onFallback;
  const transitionRef=useRef(transition);transitionRef.current=transition;
@@ -107,7 +109,7 @@ export function PanoramaHall({room,transition,onMove,onFallback,onResume}:{room:
  return <div ref={host} className={styles.panorama} data-hall-panorama data-interior-room={room} data-panorama-ready={loaded} data-panorama-transition={transition?.step} style={{"--panorama-backdrop":`url("/spatial-archive/house/${room}.webp")`} as CSSProperties}>
   <canvas ref={canvas} className={styles.canvas} aria-hidden="true"/>
   <div className={styles.targets}>{SPOTS.map(spot=><button key={spot.id} ref={el=>{if(el)buttons.current.set(spot.id,el);else buttons.current.delete(spot.id)}} type="button" data-panorama-target={spot.id} data-prop={spot.kind} data-panorama-door={spot.room} data-furniture-seat={spot.kind==="seat"?true:undefined} data-furniture-ac={spot.kind==="ac"?true:undefined} data-furniture-lamp={spot.kind==="lamp"?true:undefined} className={styles.target} aria-hidden="true" tabIndex={-1} aria-label={spot.room?"Open door to "+roomNames[spot.room]:spot.kind==="seat"?(seated?"Stand up":"Sit down"):spot.kind==="ac"?(ac?"Switch air conditioner off":"Switch air conditioner on"):spot.kind==="lamp"?(lamp?"Switch lamp off":"Switch lamp on"):spot.label} aria-pressed={spot.kind==="seat"?seated:spot.kind==="ac"?ac:spot.kind==="lamp"?lamp:undefined}
-  onPointerEnter={()=>{if(spot.room)void prefetchRoomImage(spot.room)}} onFocus={()=>{if(spot.room)void prefetchRoomImage(spot.room)}} onClick={()=>{if(transition)return;if(spot.room)onMove(spot.room);else if(spot.kind==="seat")setSeated(v=>!v);else if(spot.kind==="ac")setAc(v=>!v);else if(spot.kind==="lamp")setLamp(v=>!v);else if(spot.kind==="resume")onResume();else if(spot.kind==="clock")setClockHint(v=>!v)}}>
+  onPointerEnter={()=>{if(spot.room)void prefetchRoomImage(spot.room)}} onFocus={()=>{if(spot.room)void prefetchRoomImage(spot.room)}} onClick={()=>{if(transition)return;if(spot.room)onMove(spot.room);else if(spot.kind==="seat")setSeated(v=>!v);else if(spot.kind==="ac"){sound.effect("power");setAc(v=>!v)}else if(spot.kind==="lamp"){sound.effect("power");setLamp(v=>!v)}else if(spot.kind==="resume")onResume();else if(spot.kind==="clock")setClockHint(v=>!v)}}>
   {spot.kind==="clock"?<><LocalClock/><span data-clock-hint={clockHint}>India Standard Time</span></>:<><i data-lit={spot.kind==="ac"?ac:spot.kind==="lamp"?lamp:undefined}/><span>{spot.kind==="seat"?(seated?"Stand up":"Sit down"):spot.kind==="ac"?(ac?"AC on":"AC off"):spot.kind==="lamp"?(lamp?"Lamp on":"Lamp off"):spot.label}</span></>}</button>)}</div>
   {seated&&<button className={styles.stand} type="button" data-camera-ui onClick={()=>setSeated(false)}>Stand up ↑</button>}
   {!loaded&&<span className={styles.loading} role="status">Opening the hall…</span>}

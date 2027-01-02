@@ -166,3 +166,7 @@
 .house .galleryDoor:hover span,.house .galleryDoor:focus-visible span{opacity:1}
 .house .galleryIndexPlaque{background:linear-gradient(125deg,#765b3e,#3f2e1d)!important;box-shadow:2px 3px 5px #24180b85}
 @media(max-width:760px){.travel.travelPlain{gap:6px;flex-wrap:wrap;justify-content:center}.travel.travelPlain button{font-size:10px!important;min-height:32px;padding:2px!important}.travel.travelPlain .roomLabel,.travel.travelPlain .galleryNavText,.travel.travelPlain .galleryIndexText{display:none}.travel.travelPlain output{font-size:9px}.sceneHint{font-size:11px;bottom:4%}}
+.travel.travelPlain .soundToggle{white-space:nowrap;color:#d4c1a2!important}
+.soundToggle span[aria-hidden=true]{display:inline-block;color:#cfb38b;font-size:12px;line-height:1;margin-right:2px}
+.soundToggle[aria-pressed=false] span[aria-hidden=true]{opacity:.55}
+@media(max-width:760px){.travel.travelPlain .soundToggle{font-size:10px!important}.soundState{display:inline}}
