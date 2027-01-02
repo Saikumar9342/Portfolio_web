@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
 import { usePortfolio } from "@/hooks/usePortfolio";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
@@ -22,22 +21,10 @@ export default function UserPortfolio() {
     useAnalytics(resolvedUid, isResolving, notFound, fetchFromRoot);
     const effectiveUserId = resolvedUid || userId;
     const isSai = effectiveUserId === SAI_PORTFOLIO_UID;
-    const [classic, setClassic] = useState(false);
-    useEffect(() => {
-        const sync = () => {
-            const query = new URLSearchParams(window.location.search);
-            const legacyAnchor = ["#about", "#skills", "#contact", "#expertise", "#hero"].includes(window.location.hash);
-            setClassic(query.get("view") === "profile" || legacyAnchor);
-        };
-        sync();
-        window.addEventListener("hashchange", sync);
-        window.addEventListener("popstate", sync);
-        return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
-    }, []);
-    if (loading) return isSai && !classic ? <ArchiveLoading/> : <LoadingScreen />;
+    if (loading) return isSai ? <ArchiveLoading/> : <LoadingScreen />;
     if (notFound) return <NotFoundScreen />;
     // Other tenant IDs, username routes, the Atom landing page, APIs, and all
     // existing dynamic project detail routes retain their original renderers.
-    if(isSai && !classic) return <SpatialArchive data={data} userId={SAI_PORTFOLIO_UID}/>;
+    if(isSai) return <SpatialArchive data={data} userId={SAI_PORTFOLIO_UID}/>;
     return <PortfolioContent data={data} userId={effectiveUserId} />;
 }
