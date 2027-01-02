@@ -28,3 +28,34 @@
 @media(max-height:680px) and (min-width:761px){.info{top:24px;bottom:70px;gap:10px}.identity h1{font-size:clamp(48px,5.7vw,85px);margin:12px 0 10px!important}.byline{font-size:13px}.focusCard{padding-top:10px}.focusCard h2{font-size:34px;margin:6px 0!important}.focusDescription{font-size:12px;-webkit-line-clamp:3}.instructions{font-size:11px;margin-top:5px!important}.openProject{margin-top:9px;min-height:38px;padding:7px 12px!important}.infoLinks button{min-height:25px}}
 @media(max-width:760px){.viewport{perspective:830px;perspective-origin:50% 48%}.space .plane{left:50%;top:47%;width:clamp(145px,43vw,225px)}.diagram{left:0;right:0;top:9%;bottom:13%}.info{left:15px;right:15px;top:17px;bottom:auto;width:auto;gap:8px;display:block}.identity h1{font-size:38px;line-height:.9;margin:6px 0!important;letter-spacing:-.06em}.identity h1 br{display:none}.byline{font-size:11px;max-width:none}.eyebrow{font-size:9px}.focusCard{position:fixed;left:15px;right:15px;bottom:62px;max-width:none;background:#152019e8;border:1px solid #c6d3b44a;border-radius:7px;padding:10px 12px;color:#f4f1e6}.focusCard h2{font-size:26px;line-height:1.04;margin:5px 0!important}.focusNumber{font-size:9px}.focusDescription{font-size:12px;-webkit-line-clamp:2}.kind{font-size:10px;margin-bottom:4px!important}.instructions{display:none}.openProject{margin-top:7px;min-height:34px;font-size:12px!important;padding:6px 10px!important}.infoLinks{display:none}.bottom{padding:8px 12px;justify-content:center;min-height:55px}.hint,.coordinate{display:none}.travel{min-width:0;width:100%;justify-content:center;gap:7px}.travel input{width:min(27vw,112px)}.travel button{min-width:33px;min-height:33px}.travel output{font-size:10px;min-width:45px}.travel .origin{padding:0 10px!important}.planeMeta{padding:6px 7px;min-height:38px;gap:4px}.planeMeta>img{width:23px;height:23px}.planeMeta strong{font-size:13px}.planeMeta small{font-size:8px}.planeMeta i{font-size:13px}.planeNumber{font-size:9px}.loading{background:#f4f1e8;color:#273525;align-content:start;padding-top:50px}.loading h1{font-size:clamp(66px,17vw,104px);color:#273525}.loading h1 span{color:#a74729}.loading p{color:#465b43}.loadingArt{position:relative;inset:auto;margin-top:20px;display:block}.loadingArt img{width:100%;transform:none;border:1px solid #c9cfc0;box-shadow:0 5px 16px #25351e13}.loadingArt img+img{display:none}}
 @media(prefers-reduced-motion:reduce){.orbit *{animation:none!important;transition:none!important}.motionVideo,.motionTag{display:none!important}.loading{background:#f4f1e8;color:#273525}.loading h1{color:#273525}.loading p{color:#40563e}}
+/* Full-screen artwork, one quiet dock. No title panel competes with the planes. */
+.orbit{display:block;height:100%;min-height:0}
+.viewport{height:100%;perspective-origin:50% 50%}
+.atmosphere{background:radial-gradient(ellipse at 50% 45%,#344137 0%,#202a23 34%,#121614 77%)}
+.atmosphere:after{mask-image:radial-gradient(ellipse at 50% 48%,#000,transparent 76%)}
+.diagram{left:7%;right:7%;top:2%;bottom:0;opacity:.66}
+.plane{left:50%;top:50%;width:clamp(215px,19vw,365px);border-radius:9px}
+.microlabel{position:absolute;z-index:4;top:clamp(15px,3vh,34px);left:clamp(18px,2.8vw,54px);max-width:min(31vw,320px);pointer-events:none;text-shadow:0 1px 4px #091009}
+.microlabel .eyebrow{font-size:10px;color:#cad3c3}
+.microlabel h1,.microlabel h2{font-size:clamp(22px,2.2vw,36px);font-weight:620;letter-spacing:-.05em;line-height:1.05;margin:8px 0 4px!important;color:#f0eee6}
+.microlabel h1 span{color:#d5b17c}
+.microKind{display:block;font-size:12px;color:#c8d1c1;line-height:1.4}
+.microOpen{pointer-events:auto;min-height:32px;font:12px Arial,Helvetica,sans-serif!important;display:inline-flex;align-items:center;gap:15px;border-bottom:1px solid #d5b17c88!important;padding:5px 0!important;margin-top:7px;color:#efeee4!important}
+.microOpen:hover{color:#d5b17c!important}
+.travel{min-width:0;gap:8px}.travel button{min-width:32px;min-height:32px;font-size:15px!important}.travel input{width:clamp(90px,11vw,180px)}.travel output{min-width:52px;font-size:10px}.travel .origin{padding:0 10px!important}
+@media(max-width:1100px){.plane{width:clamp(205px,20vw,300px)}.microlabel{max-width:27vw}.travel{gap:6px}.travel input{width:112px}}
+@media(max-width:760px){.viewport{perspective-origin:50% 50%}.space .plane{left:50%;top:51%;width:clamp(150px,43vw,225px)}.diagram{inset:6% 0 6%}.microlabel{left:15px;top:16px;max-width:65vw}.microlabel h1,.microlabel h2{font-size:25px}.microKind{font-size:11px}.microOpen{min-height:33px}.travel{width:auto;gap:7px}.travel input{width:min(27vw,130px)}.travel output{min-width:48px}}
+/* Match the actual full-canvas first paint instead of briefly flashing an intro. */
+.loading{display:block;padding:0;overflow:hidden;height:100svh;min-height:100svh}
+.loadingLabel{position:absolute;top:28px;left:clamp(18px,2.8vw,54px);font:10px/1.5 var(--mono,ui-monospace,monospace);text-transform:uppercase;letter-spacing:.08em;color:#c8d2c1}
+.loadingArt{inset:5% 5% 10%;display:grid;place-items:center;perspective:1150px}
+.loadingArt img:first-child{width:min(33vw,450px);transform:translateZ(100px) rotateY(-6deg);z-index:2}
+.loadingArt img:nth-child(2){width:min(23vw,325px);left:65%;top:15%;transform:rotateY(-15deg) translateZ(-60px)}
+.loadingArt img:nth-child(3){position:absolute;width:min(23vw,325px);left:21%;top:18%;transform:rotateY(13deg) translateZ(-60px)}
+.loadingDock{position:absolute;left:0;right:0;bottom:0;border-top:1px solid #c8d1bb30;background:#151c17;color:#e5e8da;min-height:62px;padding:16px clamp(14px,2.5vw,48px);display:flex;align-items:center;gap:12px;font:12px Arial,Helvetica,sans-serif}
+.loadingDock strong{font-size:15px;letter-spacing:-.035em}.loadingDock span:last-child{margin-left:auto;font:10px ui-monospace,monospace;color:#c8d2c1}
+@media(max-width:760px),(prefers-reduced-motion:reduce){.loading{background:#f4f1e8;color:#273525}.loadingLabel{color:#526c4d}.loadingArt{inset:14% 16px 20%;position:absolute;display:grid;place-items:center}.loadingArt img:first-child{width:100%;max-width:420px;transform:none}.loadingArt img:nth-child(2),.loadingArt img:nth-child(3){display:none}.loadingDock{background:#f6f3eb;color:#273525;border-color:#c6d1bf}.loadingDock span{display:none}.loadingDock span:last-child{display:inline;color:#52664d}}
+/* First paint has the same chrome boundary, without briefly showing shared
+   floating UI or waiting for the surrounding route's blur animation. */
+:global(div):has(>.loading){filter:none!important;transform:none!important;opacity:1!important}
+:global(body):has(.loading) :global(div[class*="bottom-32"][class*="z-[500]"]),:global(body):has(.loading) :global(div[class*="z-[9999]"][class*="pointer-events-none"]),:global(body):has(.loading) :global(div[class*="fixed top-0"][class*="z-[100]"][class*="origin-left"]),:global(body):has(.loading) :global(button[aria-label="Scroll to top"]){display:none!important}

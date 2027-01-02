@@ -39,3 +39,15 @@
 :global(body:has(iframe#nl-badge-frame)) .film .art figcaption,:global(body:has(iframe#nl-badge-frame)) .work .art figcaption,:global(body:has(iframe#nl-badge-frame)) .pulse .art figcaption{right:198px}
 @media(max-width:760px){.exhibition section{scroll-margin-top:64px;min-height:calc(100svh - 64px)}.hero,.ending{min-height:calc(100svh - 64px)!important}.heroContent>h1{font-size:clamp(80px,21vw,127px);line-height:.81;margin:10px 0 12px!important}:global(body:has(iframe#nl-badge-frame)) .film .art figcaption,:global(body:has(iframe#nl-badge-frame)) .work .art figcaption,:global(body:has(iframe#nl-badge-frame)) .pulse .art figcaption{right:12px}}
 @media(max-width:370px){.exhibition section{scroll-margin-top:90px;min-height:calc(100svh - 90px)}.hero,.ending{min-height:calc(100svh - 90px)!important}}
+/* The footer is the only chrome; chapters use the remaining screen exactly. */
+.exhibition section{scroll-margin-top:0;min-height:calc(100svh - var(--dock-height,65px))}
+.hero,.ending{min-height:calc(100svh - var(--dock-height,65px))!important}
+@media(max-width:760px){.exhibition section{scroll-margin-top:0;min-height:calc(100svh - var(--dock-height,65px))}.hero,.ending{min-height:calc(100svh - var(--dock-height,65px))!important}}
+/* Film chapters also belong to the shared footer, never to separate floating chrome. */
+.dockChapterNav{position:relative;inset:auto;transform:none;display:flex;flex-direction:row;align-items:center;gap:9px;background:transparent;border:0;border-radius:0;backdrop-filter:none;padding:0;color:#e5eadb;z-index:auto}
+.dockChapterNav .chapterNumber{font:10px var(--mono);white-space:nowrap;color:#d0d9c5;padding:0}
+.dockChapterNav>div{display:flex;align-items:center;gap:3px}
+.dockChapterNav button{width:24px;min-height:32px}
+.dockChapterNav button i{width:13px;height:2px}.dockChapterNav button[aria-current=step] i{width:22px;height:3px}
+.dockChapterNav button span{right:auto;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);border:1px solid #c8d3bc55;border-radius:3px}
+@media(max-width:760px){.dockChapterNav{gap:7px}.dockChapterNav>div{gap:2px}.dockChapterNav button{width:23px;min-height:30px}.dockChapterNav button[aria-current=step] i{width:20px}}

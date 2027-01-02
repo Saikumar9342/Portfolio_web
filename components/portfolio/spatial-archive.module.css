@@ -147,3 +147,49 @@
 .orbitMode .dialog[data-orbit-case=true] .caseArt{background:#16231c}
 .viewNav button:disabled{opacity:.48;cursor:default}
 @media(max-width:760px){:global(body):has(.orbitMode) :global(div[class*="bottom-32"][class*="z-[500]"]){top:clamp(178px,24vh,205px);bottom:auto!important}}
+/* Sai's presentation has a single integrated footer; no top navigation chrome. */
+.root{--dock-height:65px;grid-template-rows:minmax(0,1fr) auto}
+.canvasMode,.orbitMode{height:100svh;min-height:0;grid-template-rows:minmax(0,1fr) auto}
+.listMode{grid-template-rows:minmax(0,1fr) auto}
+.orbitMode .portfolioDock,.exhibitionMode .portfolioDock{background:#151c17;color:#e5e8da;border-top:1px solid #c8d1bb30}
+.portfolioDock{position:relative;z-index:8;min-height:62px;padding:9px clamp(14px,2.5vw,48px);background:#f6f3eb;color:#344635;border-top:1px solid #d3d0c3;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand controls nav";gap:12px 18px;align-items:center}
+.dockBrand{grid-area:brand;display:flex;align-items:center;gap:9px;padding:0!important;text-align:left;white-space:nowrap;flex:none;min-height:38px}
+.dockBrand .brand{width:32px;height:32px;font-size:11px}
+.dockBrand strong{display:block;font-size:15px;line-height:1.15;font-weight:690;letter-spacing:-.05em}
+.dockBrand small{display:block;font-size:10px;line-height:1.2;color:#5a6e55;margin-top:3px}
+.orbitMode .dockBrand .brand,.exhibitionMode .dockBrand .brand{background:#e5e8d9;color:#263427}
+.orbitMode .dockBrand small,.exhibitionMode .dockBrand small{color:#b9c5b3}
+.dockNav{grid-area:nav;display:flex;align-items:center;gap:10px;font-size:12px}
+.dockProfile{display:flex;align-items:center;gap:13px}
+.dockProfile button{padding:7px 0;white-space:nowrap;font-size:12px!important;min-height:34px}
+.dockProfile button:hover{color:#a74729;text-decoration:underline;text-underline-offset:4px}
+.orbitMode .dockProfile .contactButton,.exhibitionMode .dockProfile .contactButton{background:#e3e5d8!important;color:#253324!important;border-color:#e3e5d8!important}
+.dockControls{grid-area:controls;display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}
+.dockHint,.dockCount{font:10px var(--mono);white-space:nowrap;color:#53694d}
+.orbitMode .dockHint,.exhibitionMode .dockHint,.orbitMode .dockCount{color:#bbc7b6}
+.dockControls .zoomControls{display:flex;align-items:center;gap:5px}
+.dockMenu{display:none;position:relative;z-index:11}.dockMenu summary{cursor:pointer;list-style:none;padding:8px 10px;border:1px solid #aebba47e;border-radius:99px;font-size:11px;white-space:nowrap;min-height:34px;display:flex;align-items:center;gap:5px}.dockMenu summary::-webkit-details-marker{display:none}
+.dockMenu>div{position:absolute;bottom:calc(100% + 10px);right:0;background:#f9f7ee;border:1px solid #b8c2ac;border-radius:6px;box-shadow:0 9px 25px #14241922;min-width:174px;padding:7px;display:grid;gap:3px;color:#253b25}
+.dockMenu>div button{padding:11px 9px!important;text-align:left;font-size:13px!important;border-radius:4px;min-height:40px}
+.dockMenu>div button:hover{background:#e3e9d9!important}
+.orbitMode .dockMenu>div,.exhibitionMode .dockMenu>div{background:#1e2b21;border-color:#b8c2ac60;color:#e5e9dc}
+.orbitMode .dockMenu>div button:hover,.exhibitionMode .dockMenu>div button:hover{background:#3c503c!important}
+.locale,.dockMenu select{font:12px Arial,Helvetica,sans-serif;color:#263d27;border:1px solid #bdc7b0;background:#f7f5eb;border-radius:5px;padding:7px 8px;max-width:96px;min-height:34px}
+.orbitMode .locale,.exhibitionMode .locale,.orbitMode .dockMenu select,.exhibitionMode .dockMenu select{background:#233327;color:#f2f1e8;border-color:#a8b49b66}
+.dockMenu label{font-size:11px;display:grid;gap:4px;padding:6px 9px}.dockMenu select{max-width:none}
+.exhibitionMode{display:block;padding-bottom:var(--dock-height,65px)}
+.exhibitionMode .portfolioDock{position:fixed;left:0;right:0;bottom:0}
+.listMode .portfolioDock{position:sticky;bottom:0}
+.listMode .dockControls .zoomControls,.listMode .dockCount{display:none}
+:global(body):has(.root) :global(div[class*="bottom-32"][class*="z-[500]"]){display:none!important}
+:global(body):has(.root) :global(button[aria-label="Scroll to top"]){display:none!important}
+:global(body):has(.root) :global(div[class*="z-[9999]"][class*="pointer-events-none"]){display:none!important}
+:global(body:has(iframe#nl-badge-frame)) .portfolioDock{padding-right:max(198px,var(--pad))}
+@media(max-width:1450px){.portfolioDock{gap:10px;padding-left:18px;padding-right:18px}.dockBrand small,.dockHint{display:none}.dockProfile{gap:8px}.dockNav{gap:8px}.dockControls{gap:8px}.dockProfile button{font-size:11px!important}}
+@media(max-width:1100px){.dockProfile{display:none}.dockMenu{display:block}.portfolioDock{gap:8px}.dockControls{gap:7px}.dockCount{display:none}}
+@media(max-width:760px){.portfolioDock{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"brand nav" "controls controls";gap:5px 9px;padding:8px 12px;min-height:56px}.dockBrand{gap:5px;min-height:32px}.dockBrand .brand{width:25px;height:25px;font-size:9px}.dockBrand strong{font-size:13px}.dockBrand small{display:none}.dockNav{justify-content:flex-end;gap:6px}.dockMenu summary{padding:6px 8px;min-height:30px}.viewNav{padding:2px;gap:0}.viewNav button{min-height:25px!important;padding:5px 7px!important;font-size:10px!important}.dockControls{min-height:31px;justify-content:center;gap:8px}.dockControls .viewToggle button{padding:5px 11px;font-size:10px}.dockControls .zoomControls .fit{display:none}.dockBrand .accent{display:none}.exhibitionMode .dockControls{display:none}.listMode .dockControls{min-height:28px}.orbitMode .dockControls{justify-content:center}
+:global(body:has(iframe#nl-badge-frame)) .portfolioDock{padding-right:12px;padding-bottom:53px}}
+@media(max-width:350px){.dockBrand strong{display:none}.dockNav{justify-content:space-between}.dockBrand .brand{width:23px;height:23px}.portfolioDock{gap:5px}}
+@media(max-width:760px){.exhibitionMode .dockControls{display:flex;min-height:31px}}
+/* Chapter/depth progress is already in the dock; avoid a second progress strip at the top. */
+:global(body):has(.root) :global(div[class*="fixed top-0"][class*="z-[100]"][class*="origin-left"]){display:none!important}
